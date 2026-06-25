@@ -1,0 +1,1681 @@
+{
+  "title": "Apache Airflow for MLOps — DSP Project Practice Quiz",
+  "subtitle": "100-question practice quiz covering Airflow core concepts (DAGs, Operators, Scheduler, Executors), scheduling, XComs, Hooks/Connections, TaskFlow API, trigger rules, Airflow 3.x changes, and the ingestion/prediction/training DAGs from the EPITA Data Science in Production project.",
+  "totalQuestions": 100,
+  "questions": [
+    {
+      "question": "What does the acronym DAG stand for in Airflow?",
+      "options": [
+        "Data Aggregation Graph",
+        "Directed Acyclic Graph",
+        "Dynamic Application Gateway",
+        "Distributed Action Group"
+      ],
+      "answerIndex": 1,
+      "explanation": "A DAG (Directed Acyclic Graph) is Airflow's core abstraction for a workflow: a collection of tasks with directional dependencies and no cycles. The other expansions are invented and not used by Airflow.",
+      "category": "Core Concepts",
+      "level": "Easy",
+      "tags": [
+        "dag",
+        "terminology"
+      ]
+    },
+    {
+      "question": "Which Airflow component provides the web UI for visualizing and monitoring DAGs, without itself executing any task code?",
+      "options": [
+        "The Webserver",
+        "The Executor",
+        "The Metadata Database",
+        "The Scheduler"
+      ],
+      "answerIndex": 0,
+      "explanation": "The Webserver only serves the UI (graph view, logs, run history, manual triggers) and reads/writes the metadata database. It does not parse DAGs for scheduling decisions or run task code; that is the Scheduler's and Executor's job respectively.",
+      "category": "Core Concepts",
+      "level": "Easy",
+      "tags": [
+        "webserver",
+        "architecture"
+      ]
+    },
+    {
+      "question": "In Airflow's Graph view for a specific DAG run, what is primarily displayed?",
+      "options": [
+        "The SQL schema of the metadata database",
+        "The DAG's task dependency structure and the state of each task instance in that run",
+        "A live CPU/memory chart for the worker machine",
+        "The full Python source code of the DAG file"
+      ],
+      "answerIndex": 1,
+      "explanation": "The Graph view renders the DAG's tasks as nodes connected by their dependency edges, color-coded by task instance state (success, running, failed, etc.) for the selected run. It is a visualization of structure and state, not infrastructure metrics or source code.",
+      "category": "Core Concepts",
+      "level": "Easy",
+      "tags": [
+        "ui",
+        "graph-view"
+      ]
+    },
+    {
+      "question": "What is the relationship between an Operator and a Task in Airflow?",
+      "options": [
+        "They are unrelated; Operators are used only outside of DAGs",
+        "An Operator is a template/class defining what work to do; instantiating it inside a DAG creates a Task",
+        "A Task is a Python script, while an Operator is a YAML configuration file",
+        "An Operator can only be used once across all DAGs in a project"
+      ],
+      "answerIndex": 1,
+      "explanation": "An Operator (e.g., BashOperator, PythonOperator) is a reusable template describing a unit of work. When instantiated within a DAG with a unique task_id, that instance becomes a Task in the DAG's graph. The same Operator class can be instantiated many times, in many DAGs.",
+      "category": "Core Concepts",
+      "level": "Medium",
+      "tags": [
+        "operator",
+        "task"
+      ]
+    },
+    {
+      "question": "Which Airflow component parses DAG files and decides which task instances are ready to be scheduled for execution?",
+      "options": [
+        "The Webserver",
+        "The Scheduler",
+        "The Executor",
+        "The Triggerer"
+      ],
+      "answerIndex": 1,
+      "explanation": "The Scheduler continuously parses DAG files, evaluates dependencies and scheduling rules, and creates DAG runs and task instances that are then handed off for execution. The Executor is responsible for actually running them, not deciding readiness.",
+      "category": "Core Concepts",
+      "level": "Medium",
+      "tags": [
+        "scheduler"
+      ]
+    },
+    {
+      "question": "What kind of information is stored in Airflow's metadata database?",
+      "options": [
+        "Only log files exported from the Webserver",
+        "Only the raw data being processed by tasks",
+        "DAG run history, task instance states, connections, variables, and XCom values",
+        "Only the Python source code of all DAG files"
+      ],
+      "answerIndex": 2,
+      "explanation": "The metadata database is Airflow's system of record: DAG run and task instance state, Connections, Variables, XCom payloads, and scheduling bookkeeping. It does not store the business data a pipeline processes, nor the raw DAG source files (those live on disk/in the DAGs folder).",
+      "category": "Core Concepts",
+      "level": "Medium",
+      "tags": [
+        "metadata-db"
+      ]
+    },
+    {
+      "question": "What is a \"task instance\" in Airflow?",
+      "options": [
+        "A specific run of a given task, tied to a specific DAG run",
+        "A Python virtual environment used to isolate dependencies",
+        "A single row in a CSV file being processed",
+        "Another name for an Operator class"
+      ],
+      "answerIndex": 0,
+      "explanation": "A task instance is the combination of a task and a particular DAG run (identified by its logical date/run id). The same task definition produces a new task instance every time its DAG runs, each with its own state and history.",
+      "category": "Core Concepts",
+      "level": "Medium",
+      "tags": [
+        "task-instance"
+      ]
+    },
+    {
+      "question": "Why must an Airflow workflow be acyclic (the \"A\" in DAG)?",
+      "options": [
+        "Because Airflow only supports a maximum of 10 tasks per workflow",
+        "Because a cycle would create a dependency loop with no valid execution order and no natural point of completion",
+        "Because cyclic graphs cannot be drawn in the Graph view",
+        "Acyclic is only a style guideline, not an actual requirement"
+      ],
+      "answerIndex": 1,
+      "explanation": "If task A depended on task B and B depended on A, neither could ever be the first to run; there would be no valid topological ordering. Airflow enforces the DAG structure precisely so a finite, well-defined execution order always exists.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "dag",
+        "acyclic"
+      ]
+    },
+    {
+      "question": "What is the key architectural difference between the LocalExecutor and the CeleryExecutor?",
+      "options": [
+        "CeleryExecutor can only run one task at a time",
+        "There is no difference; they are aliases for the same executor",
+        "LocalExecutor requires Kubernetes while CeleryExecutor does not",
+        "LocalExecutor runs tasks as parallel processes on a single machine, while CeleryExecutor distributes tasks to multiple worker machines via a message broker"
+      ],
+      "answerIndex": 3,
+      "explanation": "LocalExecutor parallelizes task execution using local subprocesses on the machine running the scheduler, which limits scale to that machine. CeleryExecutor hands tasks to a message broker (e.g., Redis/RabbitMQ) consumed by a pool of remote Celery workers, enabling horizontal scaling across machines.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "executor",
+        "celery"
+      ]
+    },
+    {
+      "question": "Which executor type runs each task instance inside its own dynamically created, isolated pod?",
+      "options": [
+        "LocalExecutor",
+        "KubernetesExecutor",
+        "DebugExecutor",
+        "SequentialExecutor"
+      ],
+      "answerIndex": 1,
+      "explanation": "KubernetesExecutor launches a new, isolated Kubernetes pod per task instance and tears it down when the task finishes, giving each task its own resource limits and dependency environment. The other executors share a fixed pool of local processes or workers instead.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "executor",
+        "kubernetes"
+      ]
+    },
+    {
+      "question": "What happens if two tasks within the same DAG file are assigned the same task_id?",
+      "options": [
+        "Both tasks run, sharing the same XCom namespace",
+        "Airflow automatically renames one of them by appending a number",
+        "Airflow silently keeps only the second one and discards the first",
+        "Airflow raises an error at DAG-parsing time because task_ids must be unique within a DAG"
+      ],
+      "answerIndex": 3,
+      "explanation": "task_id must be unique within a DAG because it is the identifier the Scheduler, UI, and XCom system use to address a specific task. A collision causes a DAG-parsing error (such as DuplicateTaskIdFound) rather than a silent rename or merge.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "task-id",
+        "dag-parsing"
+      ]
+    },
+    {
+      "question": "Why does Airflow recommend keeping the top-level code of a DAG file lightweight, avoiding heavy computation outside of task callables?",
+      "options": [
+        "Heavy top-level code is automatically moved into a task by Airflow",
+        "DAG files are compiled once and cached forever, so this only matters for the first deploy",
+        "Top-level code is never actually executed by Airflow",
+        "The Scheduler re-parses every DAG file on a short interval, so slow top-level code delays scheduling for every DAG, not just the one being parsed"
+      ],
+      "answerIndex": 3,
+      "explanation": "The Scheduler periodically re-parses all DAG files to detect changes and evaluate scheduling logic. Any expensive operation placed at the top level (database calls, large file reads, network requests) reruns on every parse cycle, slowing down scheduling across the whole Airflow instance, not just that one DAG.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "dag-parsing",
+        "performance"
+      ]
+    },
+    {
+      "question": "What problem does Airflow's \"dynamic task mapping\" solve?",
+      "options": [
+        "It renames tasks dynamically based on the time of day",
+        "It lets a single task definition expand into a variable number of task instances at runtime, based on data only known when the DAG runs",
+        "It maps tasks to specific physical CPU cores",
+        "It converts a PythonOperator into a BashOperator automatically"
+      ],
+      "answerIndex": 1,
+      "explanation": "Dynamic task mapping (e.g., `.expand()`) lets a task produce N parallel task instances where N is determined at runtime from upstream data (such as a list of files), instead of requiring the DAG author to hardcode a fixed number of tasks ahead of time.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "dynamic-task-mapping"
+      ]
+    },
+    {
+      "question": "Which statement best distinguishes the role of the Scheduler from the role of an Executor?",
+      "options": [
+        "The Executor parses DAG files; the Scheduler only stores logs",
+        "The Scheduler decides what should run and when; the Executor is the mechanism that actually carries out the run",
+        "The Scheduler runs the task code; the Executor only displays it in the UI",
+        "They are two names for the exact same process in every Airflow deployment"
+      ],
+      "answerIndex": 1,
+      "explanation": "The Scheduler is the decision-maker: it evaluates dependencies, schedules, and trigger rules to determine which task instances are ready. The Executor is the delivery mechanism that takes those ready task instances and actually runs them, whether as local subprocesses, Celery workers, or Kubernetes pods.",
+      "category": "Core Concepts",
+      "level": "Hard",
+      "tags": [
+        "scheduler",
+        "executor"
+      ]
+    },
+    {
+      "question": "What does the `schedule` parameter (formerly `schedule_interval`) of a DAG define?",
+      "options": [
+        "The maximum runtime allowed for any single task",
+        "How often new DAG runs are automatically created",
+        "The number of retries allowed per task",
+        "The priority of the DAG relative to other DAGs"
+      ],
+      "answerIndex": 1,
+      "explanation": "`schedule` defines the cadence at which the Scheduler automatically creates new DAG runs (e.g., `@daily`, a cron string, or `None` for manually triggered only). It has no bearing on per-task retry counts, timeouts, or priority weight.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Easy",
+      "tags": [
+        "schedule"
+      ]
+    },
+    {
+      "question": "What does setting `catchup=False` on a DAG do?",
+      "options": [
+        "It disables the DAG entirely",
+        "When the DAG resumes, only the most recent scheduling interval is run; intervals missed while it was inactive are skipped",
+        "It forces every missed interval since start_date to run immediately",
+        "It prevents the DAG from ever being manually triggered"
+      ],
+      "answerIndex": 1,
+      "explanation": "With `catchup=False`, Airflow does not backfill the intervals that were missed while the DAG was paused or newly created; it simply resumes from the most recent applicable interval going forward. `catchup=True` (the default) is what triggers the backfill behavior instead.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Easy",
+      "tags": [
+        "catchup"
+      ]
+    },
+    {
+      "question": "What does the `start_date` parameter of a DAG define?",
+      "options": [
+        "The deadline by which all tasks must finish",
+        "The earliest logical date Airflow will consider when scheduling runs for that DAG",
+        "The exact wall-clock time the DAG must start running every day",
+        "The date the DAG file was created on disk"
+      ],
+      "answerIndex": 1,
+      "explanation": "`start_date` anchors the first scheduling interval Airflow will consider; combined with `schedule`, it determines which logical dates are eligible to have DAG runs created for them. It is unrelated to file creation timestamps or task deadlines.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Easy",
+      "tags": [
+        "start-date"
+      ]
+    },
+    {
+      "question": "What is a \"backfill\" in Airflow?",
+      "options": [
+        "Restoring a corrupted metadata database from a backup",
+        "Running DAG runs for past scheduling intervals that were never executed",
+        "Reverting a DAG to a previous version of its code",
+        "Re-running only the tasks that failed in the most recent run"
+      ],
+      "answerIndex": 1,
+      "explanation": "A backfill creates and runs DAG runs for historical intervals that fall within the DAG's schedule but were never executed, either automatically via `catchup=True` or manually via the backfill CLI/UI. It is about filling in missing historical runs, not database recovery or code rollback.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Medium",
+      "tags": [
+        "backfill"
+      ]
+    },
+    {
+      "question": "What does `max_active_runs` control on a DAG?",
+      "options": [
+        "The maximum number of DAG run instances of that DAG allowed to be active concurrently",
+        "The maximum number of retries per task",
+        "The maximum number of DAGs that can be loaded by the Scheduler",
+        "The maximum number of tasks that can exist in the DAG"
+      ],
+      "answerIndex": 0,
+      "explanation": "`max_active_runs` caps how many runs of the same DAG can be in progress at once, which matters when a schedule is tight relative to runtime or during a backfill that would otherwise launch many runs simultaneously. It does not limit task count, retries, or total DAGs loaded.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Medium",
+      "tags": [
+        "max-active-runs"
+      ]
+    },
+    {
+      "question": "A DAG has `schedule=\"@daily\"` and `catchup=True`. It is paused for a full week and then unpaused. What happens?",
+      "options": [
+        "Only the very last missed day is run; the rest are discarded",
+        "The DAG schedule is automatically changed to `@weekly`",
+        "Nothing runs until it is manually triggered",
+        "Airflow creates and runs one DAG run for each of the missed days, in order, until it catches up to the present"
+      ],
+      "answerIndex": 3,
+      "explanation": "With `catchup=True` (the default), the Scheduler creates a DAG run for every interval that was missed while the DAG was paused, executing them in chronological order until the backlog is cleared. Only `catchup=False` would skip straight to the latest interval.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Hard",
+      "tags": [
+        "catchup",
+        "backfill"
+      ]
+    },
+    {
+      "question": "What is the conceptual difference between a DAG run's logical date and the actual wall-clock time the run starts?",
+      "options": [
+        "The logical date is always in the future relative to the run",
+        "Logical date only applies to manually triggered runs",
+        "They are always identical; there is no distinction",
+        "The logical date marks the start of the data interval being processed, while the run typically starts only after that interval has fully elapsed"
+      ],
+      "answerIndex": 3,
+      "explanation": "Airflow schedules a run for interval [logical_date, logical_date + schedule) only once that interval has completed, so the run's actual execution happens after the logical date, not at that exact instant. This lets the run safely process data for a period known to have fully occurred.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Hard",
+      "tags": [
+        "logical-date",
+        "data-interval"
+      ]
+    },
+    {
+      "question": "What does `depends_on_past=True` on a task mean?",
+      "options": [
+        "It has no functional effect and is purely cosmetic in the UI",
+        "The task will not run for a given DAG run until the same task succeeded in the immediately preceding DAG run",
+        "The task automatically inherits the configuration of tasks from a different DAG",
+        "The task can only run on dates in the past, never for the current interval"
+      ],
+      "answerIndex": 1,
+      "explanation": "`depends_on_past=True` chains a task's runs together across DAG runs: the instance for interval N is blocked until the same task's instance for interval N-1 succeeded, useful for strictly sequential processing where each interval depends on the previous one's outcome.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Hard",
+      "tags": [
+        "depends-on-past"
+      ]
+    },
+    {
+      "question": "Pausing a DAG from the Airflow UI does what to tasks that are already mid-execution?",
+      "options": [
+        "It immediately kills all running task instances",
+        "It has no effect on already-running task instances; it only stops the Scheduler from creating new DAG runs and scheduling new task instances going forward",
+        "It instantly marks all running tasks as failed",
+        "It deletes the DAG's history from the metadata database"
+      ],
+      "answerIndex": 1,
+      "explanation": "Pausing only tells the Scheduler to stop creating and scheduling new work for that DAG; any task instances already in progress continue running to completion. It is a forward-looking switch, not an emergency stop.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Hard",
+      "tags": [
+        "pause",
+        "dag-run"
+      ]
+    },
+    {
+      "question": "Which of the following are the core states a DAG run can be in?",
+      "options": [
+        "queued, running, success, failed",
+        "pending, active, expired",
+        "created, validated, deployed, retired",
+        "draft, review, approved, archived"
+      ],
+      "answerIndex": 0,
+      "explanation": "A DagRun progresses through queued, then running, and finally resolves to success or failed, depending on whether its constituent tasks complete according to the DAG's trigger rules. The other lists describe states from unrelated systems (e.g., document workflows), not Airflow's DagRun lifecycle.",
+      "category": "Scheduling & DAG Runs",
+      "level": "Hard",
+      "tags": [
+        "dag-run-state"
+      ]
+    },
+    {
+      "question": "What is the primary purpose of XComs in Airflow?",
+      "options": [
+        "Replacing the need for a metadata database",
+        "Encrypting all task logs",
+        "Passing small pieces of data between tasks, such as a computed value or a file path",
+        "Storing the entire Airflow configuration file"
+      ],
+      "answerIndex": 2,
+      "explanation": "XComs (\"cross-communications\") let one task push a small value that a downstream task pulls, enabling data like a row count, a file path, or a flag to flow through the DAG without relying on shared local files. They are not a config store, a database replacement, or a log encryption mechanism.",
+      "category": "XComs & Variables",
+      "level": "Easy",
+      "tags": [
+        "xcom"
+      ]
+    },
+    {
+      "question": "Where are XCom values stored by default?",
+      "options": [
+        "In the browser's local storage",
+        "In the metadata database",
+        "In a temporary file on the worker's local disk only",
+        "In the DAG file's source code"
+      ],
+      "answerIndex": 1,
+      "explanation": "By default, XCom values are written to and read from Airflow's metadata database, which is how a downstream task can retrieve a value even if it runs on a different worker than the one that produced it.",
+      "category": "XComs & Variables",
+      "level": "Easy",
+      "tags": [
+        "xcom",
+        "metadata-db"
+      ]
+    },
+    {
+      "question": "Why does the project's documentation insist on passing data between ingestion-DAG tasks via XComs rather than local files?",
+      "options": [
+        "Local files are forbidden by Airflow's license",
+        "Different tasks may execute on different workers/processes that do not share a local filesystem, while XCom values are retrievable from the metadata database regardless of which worker ran the task",
+        "XComs are faster to write than any file format",
+        "Local files cannot store strings, only numbers"
+      ],
+      "answerIndex": 1,
+      "explanation": "Depending on the executor, two tasks in the same DAG run are not guaranteed to execute on the same machine or process. A path written to local disk by one task may not exist for another task to read, whereas an XCom value is centrally stored and addressable by task and run, regardless of execution location.",
+      "category": "XComs & Variables",
+      "level": "Medium",
+      "tags": [
+        "xcom",
+        "data-passing"
+      ]
+    },
+    {
+      "question": "In the TaskFlow API, how are XComs typically created and consumed?",
+      "options": [
+        "XComs cannot be used at all with the TaskFlow API",
+        "Only by writing the value to an Airflow Variable first",
+        "By manually calling `xcom_push` and `xcom_pull` inside every `@task` function",
+        "By returning a value from a `@task`-decorated function (which pushes it) and passing that return value as an argument to another `@task` function (which pulls it) — Airflow wires this automatically"
+      ],
+      "answerIndex": 3,
+      "explanation": "TaskFlow functions push their return value to XCom automatically, and when that return value is passed as an argument to another `@task` function, Airflow resolves the dependency and performs the XCom pull behind the scenes — no explicit `xcom_push`/`xcom_pull` calls are needed in normal usage.",
+      "category": "XComs & Variables",
+      "level": "Medium",
+      "tags": [
+        "taskflow",
+        "xcom"
+      ]
+    },
+    {
+      "question": "What is a key limitation that makes XComs unsuitable for passing large datasets between tasks?",
+      "options": [
+        "XComs can only be used once per DAG",
+        "XComs can only store integers",
+        "XComs are meant for small pieces of metadata and are stored in the metadata database, so large payloads bloat the database and hurt performance",
+        "XComs are deleted automatically after 1 second"
+      ],
+      "answerIndex": 2,
+      "explanation": "Because XCom values live in the metadata database by default, pushing large objects (e.g., entire dataframes) inflates that database and slows down Airflow's own bookkeeping. Large data is better passed by reference (e.g., a path to an external store) rather than by value through XCom.",
+      "category": "XComs & Variables",
+      "level": "Medium",
+      "tags": [
+        "xcom",
+        "limitations"
+      ]
+    },
+    {
+      "question": "How does an Airflow Variable differ from an XCom?",
+      "options": [
+        "They are exactly the same mechanism with two names",
+        "Variables store general configuration shared across DAGs/runs via a key-value store, while XComs are scoped to a specific task instance within a specific DAG run for passing data downstream",
+        "Variables can only hold numbers, while XComs can hold any type",
+        "XComs are configured through the UI, while Variables can only be set in code"
+      ],
+      "answerIndex": 1,
+      "explanation": "Variables are a simple, globally accessible key-value store typically used for configuration values reused across many DAGs or runs (set via UI, CLI, or environment). XComs, in contrast, are tied to a specific task instance/DAG run and are meant for passing computed data forward through a single run's task graph.",
+      "category": "XComs & Variables",
+      "level": "Hard",
+      "tags": [
+        "variable",
+        "xcom"
+      ]
+    },
+    {
+      "question": "Which underlying mechanism does a traditional (non-TaskFlow) operator use to retrieve a value pushed to XCom by an upstream task?",
+      "options": [
+        "Querying an external REST API",
+        "Reading a hardcoded global Python variable",
+        "Calling `xcom_pull()` on the task instance object, typically inside the callable, specifying the upstream task_id and key",
+        "Re-running the upstream task synchronously"
+      ],
+      "answerIndex": 2,
+      "explanation": "Inside a PythonOperator's callable, the task instance (commonly accessed via the `ti` or `**context` argument) exposes `xcom_pull(task_ids=..., key=...)` to fetch a value an upstream task pushed, rather than relying on global variables or external services.",
+      "category": "XComs & Variables",
+      "level": "Hard",
+      "tags": [
+        "xcom-pull"
+      ]
+    },
+    {
+      "question": "What happens conceptually when multiple upstream tasks push a value under the same XCom key for the same DAG run?",
+      "options": [
+        "Multiple XCom entries exist and can be retrieved together, e.g., as a list, by pulling with a list of task_ids",
+        "Only the first pushed value is ever stored; later pushes are silently ignored",
+        "The values are automatically summed together",
+        "Airflow raises a fatal error and stops the DAG run"
+      ],
+      "answerIndex": 0,
+      "explanation": "XCom entries are keyed by (dag_id, task_id, run_id, key), so different tasks pushing under the same key do not overwrite each other. A downstream task can pull from several upstream task_ids at once and receive their respective values, e.g., as a list.",
+      "category": "XComs & Variables",
+      "level": "Hard",
+      "tags": [
+        "xcom",
+        "multiple-tasks"
+      ]
+    },
+    {
+      "question": "Why is it generally bad practice to call `Variable.get()` repeatedly inside the top-level code of a DAG file?",
+      "options": [
+        "Top-level code re-executes on every DAG-parsing cycle, so each call hits the metadata database every time the file is parsed, adding unnecessary load and slowing scheduling",
+        "Variables can only be read once per Airflow installation",
+        "It causes the Variable's value to be permanently deleted after being read",
+        "`Variable.get()` does not exist outside of task callables"
+      ],
+      "answerIndex": 0,
+      "explanation": "Because the Scheduler re-parses DAG files on a short interval, any `Variable.get()` call placed outside a task callable executes on every parse, generating repeated database queries purely for parsing purposes. Restricting Variable reads to inside task callables avoids this overhead.",
+      "category": "XComs & Variables",
+      "level": "Hard",
+      "tags": [
+        "variable",
+        "performance"
+      ]
+    },
+    {
+      "question": "Why should sensitive values such as database passwords generally not be stored as plain Airflow Variables?",
+      "options": [
+        "Storing secrets in Variables crashes the Scheduler",
+        "Airflow Variables cannot store strings",
+        "Connections (optionally backed by a secrets backend) are the purpose-built mechanism for credentials, offering structured fields and integration with secret managers, which a generic Variable does not provide",
+        "Variables are visible to anyone with internet access by default, with no authentication"
+      ],
+      "answerIndex": 2,
+      "explanation": "While Airflow Variables can be marked sensitive in the UI, Connections are the dedicated abstraction for credentials to external systems, with structured fields (login, password, host, extra) and first-class support for secrets backends (e.g., Vault, AWS Secrets Manager). Using Connections keeps credential handling consistent and centrally manageable.",
+      "category": "XComs & Variables",
+      "level": "Hard",
+      "tags": [
+        "security",
+        "variable",
+        "connection"
+      ]
+    },
+    {
+      "question": "What is the purpose of an Airflow Connection?",
+      "options": [
+        "To connect two separate Airflow installations together",
+        "To store the source code of an Operator",
+        "To store host, login, and credential details for an external system under one `conn_id`, instead of hardcoding them in DAG code",
+        "To define which tasks are connected to which other tasks"
+      ],
+      "answerIndex": 2,
+      "explanation": "A Connection centralizes the details needed to reach an external system (database, API, cloud service) — host, port, login, password, extra options — under a single `conn_id` that DAG code references by name, instead of embedding those details directly in Python files.",
+      "category": "Hooks & Connections",
+      "level": "Easy",
+      "tags": [
+        "connection"
+      ]
+    },
+    {
+      "question": "Why is hardcoding a database password directly inside a DAG file discouraged?",
+      "options": [
+        "Because Airflow rejects DAG files containing any password-like string",
+        "Because DAG files cannot contain string literals",
+        "Because the secret ends up in source control history and logs, whereas Connections centralize and secure credential storage and allow rotation without changing code",
+        "Because hardcoded passwords make the DAG run twice as slow"
+      ],
+      "answerIndex": 2,
+      "explanation": "A password committed to a DAG file persists in version control history (even if later removed) and can leak through logs or code reviews. Connections keep that secret in one managed place, optionally backed by a secrets manager, and let it be rotated without touching DAG code.",
+      "category": "Hooks & Connections",
+      "level": "Easy",
+      "tags": [
+        "security",
+        "connection"
+      ]
+    },
+    {
+      "question": "Which field of an Airflow Connection typically stores the username used to authenticate with the external system?",
+      "options": [
+        "`conn_id`",
+        "`extra`",
+        "`login`",
+        "`schema`"
+      ],
+      "answerIndex": 2,
+      "explanation": "A Connection's `login` field holds the username for authenticating with the target system, alongside `password` for the secret and `host`/`port` for the address; `conn_id` is just the connection's own identifying name, and `extra` holds additional provider-specific options.",
+      "category": "Hooks & Connections",
+      "level": "Easy",
+      "tags": [
+        "connection",
+        "fields"
+      ]
+    },
+    {
+      "question": "What is a Hook in Airflow, conceptually?",
+      "options": [
+        "A script that hooks into the Linux kernel for performance monitoring",
+        "A visual element in the Airflow UI for dragging tasks",
+        "A reusable interface to an external system that encapsulates the low-level connection logic, often used by Operators or directly inside Python callables",
+        "A type of trigger rule for skipping tasks"
+      ],
+      "answerIndex": 2,
+      "explanation": "A Hook (e.g., PostgresHook, HttpHook) wraps the boilerplate of connecting to and interacting with a specific external system, reading its connection details from an Airflow Connection so that Operators and custom Python code do not need to reimplement that logic each time.",
+      "category": "Hooks & Connections",
+      "level": "Medium",
+      "tags": [
+        "hook"
+      ]
+    },
+    {
+      "question": "What does the `conn_type` field of an Airflow Connection determine?",
+      "options": [
+        "The geographic region where the connection's server is located",
+        "Whether the connection can be used by more than one DAG",
+        "The maximum number of retries for tasks using that connection",
+        "Which provider/hook implementation interprets the connection and which fields (e.g., schema, extra parameters) are relevant"
+      ],
+      "answerIndex": 3,
+      "explanation": "`conn_type` (e.g., \"postgres\", \"http\", \"google_cloud_platform\") tells Airflow which provider package's hook logic should interpret the connection's fields, since different systems need different fields (e.g., schema for a database vs. base URL for an HTTP API).",
+      "category": "Hooks & Connections",
+      "level": "Medium",
+      "tags": [
+        "connection",
+        "conn-type"
+      ]
+    },
+    {
+      "question": "How is a `PostgresHook` typically instantiated to use a specific stored connection?",
+      "options": [
+        "`PostgresHook(postgres_conn_id=\"my_conn\")`, referencing the `conn_id` of a previously defined Connection",
+        "By passing the raw password as a function argument every time",
+        "By importing the connection from a `.env` file directly inside the hook class",
+        "`PostgresHook()` with no arguments; it always uses a single global default"
+      ],
+      "answerIndex": 0,
+      "explanation": "A PostgresHook is created with the `conn_id` of an existing Airflow Connection (e.g., `PostgresHook(postgres_conn_id=\"my_conn\")`), and the hook looks up the host/login/password/schema for that connection internally rather than requiring them to be passed by hand.",
+      "category": "Hooks & Connections",
+      "level": "Hard",
+      "tags": [
+        "postgreshook"
+      ]
+    },
+    {
+      "question": "What does a Hook provide that a direct call to a database client library inside a task would not give for free?",
+      "options": [
+        "Integration with Airflow's Connection management, logging conventions, and (for many hooks) connection pooling, so credentials and boilerplate connection logic are not reimplemented per task",
+        "Hooks bypass the need for any database credentials entirely",
+        "Hooks convert any database into a NoSQL store automatically",
+        "Hooks automatically rewrite SQL queries to be faster"
+      ],
+      "answerIndex": 0,
+      "explanation": "Using a Hook means credential lookup, connection setup, and logging follow Airflow's standard conventions (via Connections) instead of being hand-rolled in every task. It does not optimize SQL or eliminate the need for credentials.",
+      "category": "Hooks & Connections",
+      "level": "Hard",
+      "tags": [
+        "hook",
+        "connection-management"
+      ]
+    },
+    {
+      "question": "Where, besides the Airflow UI, can Connections be defined?",
+      "options": [
+        "Via environment variables, CLI commands, or a configured secrets backend",
+        "Only by editing the metadata database directly with raw SQL",
+        "Connections can only ever be created through the UI",
+        "Only inside the DAG's Python file as a hardcoded dictionary"
+      ],
+      "answerIndex": 0,
+      "explanation": "Airflow supports defining Connections through environment variables (e.g., `AIRFLOW_CONN_*`), the `airflow connections` CLI, a connections file, or an external secrets backend (such as HashiCorp Vault or a cloud secret manager) — the UI is only one of several supported methods.",
+      "category": "Hooks & Connections",
+      "level": "Hard",
+      "tags": [
+        "connection",
+        "secrets-backend"
+      ]
+    },
+    {
+      "question": "Within a PostgresHook, what is a key conceptual difference between a method like `get_records()`/`get_pandas_df()` and a method like `run()`?",
+      "options": [
+        "`get_records()` deletes the table after reading it",
+        "There is no difference; both always return the same thing",
+        "`get_records()`/`get_pandas_df()` are meant to execute a query and return its result rows, while `run()` executes a SQL statement without necessarily returning rows (e.g., an INSERT/UPDATE)",
+        "`run()` can only be used for SELECT statements"
+      ],
+      "answerIndex": 2,
+      "explanation": "Methods oriented around fetching results (such as `get_records()` or `get_pandas_df()`) are built for queries that return rows, while a more general `run()` method is meant for executing statements where returned rows are not the primary concern, such as inserts or DDL.",
+      "category": "Hooks & Connections",
+      "level": "Hard",
+      "tags": [
+        "postgreshook",
+        "methods"
+      ]
+    },
+    {
+      "question": "In the project's architecture, the API uses SQLAlchemy ORM for predictions while the ingestion DAG uses PostgresHook for the same underlying database. Why is this considered intentional rather than inconsistent?",
+      "options": [
+        "Because using two different patterns is required to pass the course's automated tests",
+        "Because SQLAlchemy cannot run inside Docker containers",
+        "Because each pattern fits its surrounding system: SQLAlchemy centralizes business logic for a web application, while PostgresHook is Airflow's native pattern that integrates with its own connection management and logging",
+        "Because PostgresHook is strictly faster than SQLAlchemy in every case"
+      ],
+      "answerIndex": 2,
+      "explanation": "Neither tool is universally superior; the right choice depends on context. SQLAlchemy ORM fits a web API's need to centralize business logic, while PostgresHook fits Airflow tasks because it plugs directly into Airflow's Connection management and logging conventions. Using both in their respective contexts mirrors real production systems.",
+      "category": "Hooks & Connections",
+      "level": "Hard",
+      "tags": [
+        "architecture",
+        "sqlalchemy",
+        "postgreshook"
+      ]
+    },
+    {
+      "question": "What does a Sensor do, conceptually?",
+      "options": [
+        "It is a special kind of task that waits/polls for a condition to become true before allowing downstream tasks to proceed",
+        "It monitors the CPU temperature of the worker machine",
+        "It automatically retries failed DAGs every hour",
+        "It executes arbitrary bash commands faster than BashOperator"
+      ],
+      "answerIndex": 0,
+      "explanation": "A Sensor repeatedly checks (\"pokes\") for a condition — a file appearing, an external task finishing, an API returning a certain status — and only succeeds once that condition is met, gating downstream tasks until then.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Easy",
+      "tags": [
+        "sensor"
+      ]
+    },
+    {
+      "question": "What does BashOperator do?",
+      "options": [
+        "Converts Python code into bash code automatically",
+        "Only checks whether bash is installed on the worker",
+        "Manages Airflow's own startup shell scripts",
+        "Executes a bash command or script as a task"
+      ],
+      "answerIndex": 3,
+      "explanation": "BashOperator runs a given bash command or script as the body of a task, capturing its output and exit code to determine task success or failure. It has no special role in Airflow's own internal startup process.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Easy",
+      "tags": [
+        "bashoperator"
+      ]
+    },
+    {
+      "question": "What is the relationship between PythonOperator and the `@task` decorator from the TaskFlow API?",
+      "options": [
+        "PythonOperator is deprecated and produces a runtime error in modern Airflow",
+        "`@task` can only run bash commands, not Python functions",
+        "They are completely unrelated APIs with no shared concepts",
+        "`@task` is a more concise, Pythonic way to define a task running a Python callable, built on the same underlying concepts as PythonOperator but automatically wiring XComs through arguments and return values"
+      ],
+      "answerIndex": 3,
+      "explanation": "TaskFlow's `@task` decorator is essentially syntactic sugar over the same execution model as PythonOperator, but it removes the boilerplate of manually pushing/pulling XComs: calling one `@task` function with another's return value as an argument automatically creates the dependency and XCom plumbing.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Medium",
+      "tags": [
+        "taskflow",
+        "pythonoperator"
+      ]
+    },
+    {
+      "question": "In the TaskFlow API, how are task dependencies typically expressed when one task's output feeds directly into another?",
+      "options": [
+        "By writing both functions inside a single shared Python class",
+        "By manually calling `set_upstream()` after defining both tasks",
+        "By calling one task function and passing its return value as the argument to the next task function; Airflow infers both the dependency and the XCom transfer",
+        "Dependencies cannot be expressed this way; `>>` must always be used explicitly"
+      ],
+      "answerIndex": 2,
+      "explanation": "When `result = task_a()` and then `task_b(result)` is called, Airflow's TaskFlow API automatically understands that `task_b` depends on `task_a` and arranges for `result` to travel between them via XCom, without an explicit `>>` or manual XCom call being necessary.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Medium",
+      "tags": [
+        "taskflow",
+        "dependencies"
+      ]
+    },
+    {
+      "question": "What does an `EmptyOperator` (formerly `DummyOperator`) provide?",
+      "options": [
+        "A task that always fails, used for testing alerting",
+        "A way to permanently disable a task without deleting it",
+        "A no-op placeholder task, often used to group dependencies or mark a convergence point for multiple branches",
+        "An operator that automatically empties a database table"
+      ],
+      "answerIndex": 2,
+      "explanation": "EmptyOperator does nothing on its own; it is typically used as a structural marker in the graph, such as a single node where several parallel branches converge before continuing, making the DAG's structure easier to read.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Medium",
+      "tags": [
+        "emptyoperator"
+      ]
+    },
+    {
+      "question": "What is \"reschedule\" mode for a Sensor, and why might it be preferred over the default \"poke\" mode for a long wait?",
+      "options": [
+        "There is no functional difference; it only changes the log message format",
+        "Reschedule mode runs the sensor twice as fast as poke mode",
+        "Reschedule mode releases the worker slot between poke attempts instead of holding it for the entire waiting period, which is more resource-efficient for long waits",
+        "Reschedule mode disables retries entirely"
+      ],
+      "answerIndex": 2,
+      "explanation": "In poke mode, a sensor occupies a worker slot for its entire waiting duration, even while idle between checks. Reschedule mode frees that slot between checks and lets the Scheduler re-queue the sensor later, which avoids tying up worker capacity during potentially long wait times.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Hard",
+      "tags": [
+        "sensor",
+        "reschedule-mode"
+      ]
+    },
+    {
+      "question": "What must a Python callable used with BranchPythonOperator (or `@task.branch`) return?",
+      "options": [
+        "The full DAG object",
+        "Nothing; branching is configured purely through DAG parameters, not return values",
+        "A boolean value only",
+        "The task_id (or list of task_ids) of the downstream task(s) that should run next; other immediate downstream tasks are skipped"
+      ],
+      "answerIndex": 3,
+      "explanation": "The branching callable returns the identifier(s) of the task(s) that should execute next. Airflow then marks every other directly downstream task at that branch point as skipped, allowing the DAG to take only one (or a chosen subset) of multiple possible paths.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Hard",
+      "tags": [
+        "branching"
+      ]
+    },
+    {
+      "question": "Why might a single DAG mix traditional Operators and TaskFlow `@task` functions rather than using only one style?",
+      "options": [
+        "Some operators (e.g., provider-specific operators or sensors) have no natural Python-callable equivalent, so both styles can coexist and still pass data via XCom/return values",
+        "TaskFlow functions cannot depend on anything, so a traditional operator is always needed first",
+        "Traditional Operators are removed in modern Airflow, making this question moot",
+        "Mixing styles is required by Airflow and cannot be avoided"
+      ],
+      "answerIndex": 0,
+      "explanation": "Certain building blocks — particularly provider-specific operators and many sensors — are most naturally expressed as classic Operator instances rather than plain Python functions. Airflow lets these coexist with TaskFlow tasks in the same DAG, with data still flowing between them through the same underlying XCom mechanism.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Hard",
+      "tags": [
+        "taskflow",
+        "mixed-style"
+      ]
+    },
+    {
+      "question": "What do TaskFlow decorators such as `@task.virtualenv` or `@task.docker` provide?",
+      "options": [
+        "They automatically convert the task into a BashOperator",
+        "They disable logging for that specific task",
+        "They make a task run faster by skipping the Scheduler",
+        "They run the task's Python callable inside an isolated virtual environment or Docker container, which can have different dependencies than the Airflow worker itself"
+      ],
+      "answerIndex": 3,
+      "explanation": "These decorators execute the decorated function in an isolated environment — a fresh virtualenv or a Docker container — built with its own dependency set, which is useful when a task needs library versions that conflict with, or are absent from, the base Airflow worker environment.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Hard",
+      "tags": [
+        "taskflow",
+        "isolation"
+      ]
+    },
+    {
+      "question": "Which built-in concept allows a DAG to conditionally execute only one of several possible downstream paths based on runtime logic?",
+      "options": [
+        "BranchPythonOperator / `@task.branch`",
+        "PostgresHook",
+        "max_active_runs",
+        "XCom"
+      ],
+      "answerIndex": 0,
+      "explanation": "BranchPythonOperator (or its TaskFlow equivalent `@task.branch`) evaluates a condition at runtime and returns which downstream task(s) should run, causing the other branches to be skipped — this is Airflow's mechanism for conditional execution paths within a single DAG.",
+      "category": "Operators, Sensors & TaskFlow API",
+      "level": "Hard",
+      "tags": [
+        "branching"
+      ]
+    },
+    {
+      "question": "What do the `>>` and `<<` operators do between two tasks in a DAG file?",
+      "options": [
+        "They compare task priorities numerically",
+        "They set the upstream/downstream dependency relationship between the tasks, e.g., `task_a >> task_b` means task_b runs after task_a",
+        "They merge two tasks into a single task",
+        "They are bitwise operators with no special meaning to Airflow"
+      ],
+      "answerIndex": 1,
+      "explanation": "`>>` and `<<` are Airflow's shorthand for declaring dependency edges in the DAG graph: `task_a >> task_b` makes task_b downstream of task_a, while `task_b << task_a` expresses the same relationship in the opposite direction.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Easy",
+      "tags": [
+        "dependencies",
+        "bitshift"
+      ]
+    },
+    {
+      "question": "What is the default trigger rule for a task, and what does it mean?",
+      "options": [
+        "`all_success` — the task only runs once all of its directly upstream tasks have succeeded",
+        "`one_success` — the task runs as soon as any single upstream task succeeds",
+        "`always` — the task ignores upstream state entirely",
+        "`all_failed` — the task only runs if every upstream task failed"
+      ],
+      "answerIndex": 0,
+      "explanation": "Unless overridden, a task uses `all_success`: it only becomes eligible to run once every task immediately upstream of it has succeeded. Any other outcome upstream (failure or skip) prevents it from running under this default rule.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Easy",
+      "tags": [
+        "trigger-rule"
+      ]
+    },
+    {
+      "question": "What does the `all_done` trigger rule allow a task to do?",
+      "options": [
+        "Run once all upstream tasks have finished, regardless of whether they succeeded, failed, or were skipped — often used for cleanup/notification tasks",
+        "Run only if all upstream tasks were skipped",
+        "Permanently disable retries for that task",
+        "Run before any upstream task has started"
+      ],
+      "answerIndex": 0,
+      "explanation": "`all_done` only waits for upstream tasks to reach a terminal state (success, failure, or skipped) without requiring success specifically. This makes it a common choice for cleanup, logging, or notification tasks that should run no matter how the rest of the pipeline turned out.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Medium",
+      "tags": [
+        "trigger-rule",
+        "all-done"
+      ]
+    },
+    {
+      "question": "If an upstream task is skipped, what happens by default to a downstream task using the default trigger rule?",
+      "options": [
+        "It is queued indefinitely until manually resumed",
+        "It runs normally, treating skipped as equivalent to success",
+        "It is also skipped, since `all_success` does not treat a skipped upstream task as a success",
+        "It fails immediately with an error"
+      ],
+      "answerIndex": 2,
+      "explanation": "Under `all_success`, a skipped upstream task does not satisfy the \"success\" requirement, so the skip propagates downstream: the dependent task is itself marked skipped rather than run or failed.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Medium",
+      "tags": [
+        "trigger-rule",
+        "skip-propagation"
+      ]
+    },
+    {
+      "question": "What does the `one_failed` trigger rule mean for a task?",
+      "options": [
+        "It behaves identically to `all_success`",
+        "The task runs only after every single upstream task has failed",
+        "The task becomes eligible to run as soon as at least one upstream task has failed, without waiting for the rest to finish",
+        "The task fails itself automatically once triggered"
+      ],
+      "answerIndex": 2,
+      "explanation": "`one_failed` lets a task react as soon as any one of its upstream tasks fails, rather than waiting for the remaining upstream tasks to finish — useful for fast-reacting failure handlers that do not need to wait on slower siblings.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Hard",
+      "tags": [
+        "trigger-rule",
+        "one-failed"
+      ]
+    },
+    {
+      "question": "In the project's ingestion DAG, `save_statistics`, `send_alerts`, and `split_and_save_data` all run in parallel after `validate_data`. What does this imply about how they are wired?",
+      "options": [
+        "They are merged into a single TaskGroup that runs as one unit",
+        "They are chained sequentially with `>>` so each waits for the previous one",
+        "Each is set as a direct downstream task of `validate_data`, with no dependency among the three of them, so once `validate_data` succeeds they can all be scheduled concurrently",
+        "They must share the same task_id to run together"
+      ],
+      "answerIndex": 2,
+      "explanation": "Running in parallel means each of the three tasks only depends on `validate_data`, not on each other. Once `validate_data` succeeds, the Scheduler can dispatch all three simultaneously (subject to available worker slots), rather than enforcing any order between them.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Medium",
+      "tags": [
+        "parallel-tasks",
+        "dependencies"
+      ]
+    },
+    {
+      "question": "What is a TaskGroup used for?",
+      "options": [
+        "Forcing a group of tasks to run on a separate metadata database",
+        "Automatically retrying every task inside it three times",
+        "Replacing the need to define any dependencies at all",
+        "Visually and logically grouping a set of related tasks in the UI, without changing how dependencies between them are scheduled"
+      ],
+      "answerIndex": 3,
+      "explanation": "A TaskGroup is purely a UI/organizational construct: it collapses a cluster of related tasks into a single visual node in the Graph view for readability, while the actual scheduling and dependency logic between the contained tasks remains exactly as defined.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Hard",
+      "tags": [
+        "taskgroup"
+      ]
+    },
+    {
+      "question": "Why are SubDAGs deprecated in favor of TaskGroups for organizing related tasks?",
+      "options": [
+        "SubDAGs created their own separate DagRun with extra scheduler overhead and were prone to performance and deadlock issues, while TaskGroups give similar visual grouping without spawning additional DAG runs",
+        "TaskGroups run tasks faster on every single executor",
+        "SubDAGs cannot contain more than one task",
+        "SubDAGs were removed because they used a different programming language"
+      ],
+      "answerIndex": 0,
+      "explanation": "A SubDAG was implemented as a DAG nested inside another DAG, each requiring its own DagRun and scheduling overhead, which in practice caused performance bottlenecks and occasional deadlocks. TaskGroups achieve the same visual clustering purely as a UI grouping, with no extra DagRun machinery.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Hard",
+      "tags": [
+        "subdag",
+        "taskgroup"
+      ]
+    },
+    {
+      "question": "What does the trigger rule `none_failed_min_one_success` accomplish?",
+      "options": [
+        "It is identical in behavior to `all_success`",
+        "It guarantees the task always runs immediately, ignoring upstream state",
+        "The task runs only if every upstream task is skipped",
+        "The downstream task runs only if no upstream task failed, and at least one upstream task succeeded; skipped upstream tasks alone do not block it"
+      ],
+      "answerIndex": 3,
+      "explanation": "This trigger rule tolerates upstream tasks being skipped (it does not require all of them to succeed), but it still blocks if any upstream task actually failed, and it requires at least one real success among upstream tasks — distinguishing it from both `all_success` and `all_done`.",
+      "category": "Task Dependencies & Trigger Rules",
+      "level": "Hard",
+      "tags": [
+        "trigger-rule"
+      ]
+    },
+    {
+      "question": "Per the project's defense grading rules, what penalty applies for using Airflow 2.x instead of the required Airflow 3.x?",
+      "options": [
+        "Automatic failure of the entire course",
+        "A warning only, with no grade impact",
+        "No penalty, both versions are accepted equally",
+        "A -2 penalty on the final grade"
+      ],
+      "answerIndex": 3,
+      "explanation": "The defense instructions explicitly state Airflow 3.x is required and that using Airflow 2.x results in a -2 penalty, on top of any other cumulative penalties for separate infractions.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Easy",
+      "tags": [
+        "project",
+        "grading"
+      ]
+    },
+    {
+      "question": "Which DAG authoring style does Airflow continue to recommend and refine as the modern approach across its 2.x and 3.x releases?",
+      "options": [
+        "SubDAGs as the primary way to structure large workflows",
+        "Defining DAGs exclusively in YAML files",
+        "The TaskFlow API, using `@dag` and `@task` decorators",
+        "Writing DAGs only through a drag-and-drop UI builder"
+      ],
+      "answerIndex": 2,
+      "explanation": "The TaskFlow API has been the actively promoted, more Pythonic way to author DAGs since its introduction, with continued refinement rather than a YAML-only or drag-and-drop model, and SubDAGs being the deprecated, not recommended, option.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Medium",
+      "tags": [
+        "taskflow",
+        "versions"
+      ]
+    },
+    {
+      "question": "What terminology change replaced \"execution_date\" across Airflow's UI and APIs in more recent versions?",
+      "options": [
+        "\"batch_date\"",
+        "\"run_date\"",
+        "\"logical_date\"",
+        "\"trigger_date\""
+      ],
+      "answerIndex": 2,
+      "explanation": "Airflow renamed \"execution_date\" to \"logical_date\" to better convey that the value represents the start of the data interval being processed, not the literal moment the run physically executes.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Medium",
+      "tags": [
+        "logical-date",
+        "terminology"
+      ]
+    },
+    {
+      "question": "Why does the project's documentation specifically instruct using Great Expectations v1.x (\"GX Core\") instead of following v0.x tutorials?",
+      "options": [
+        "v0.x tutorials are written in a different programming language",
+        "v1.x removed the concept of Expectation Suites entirely",
+        "v0.x and v1.x are identical and the instruction is purely stylistic",
+        "The v1.x API is a near-complete rewrite, so v0.x tutorials rely on deprecated calls and patterns that no longer match how Expectation Suites, Validation Definitions, and Checkpoints work in v1.x"
+      ],
+      "answerIndex": 3,
+      "explanation": "Great Expectations' v1.x release substantially changed its API surface, so guidance written for v0.x often references functions, classes, or workflows that simply do not exist or behave differently in v1.x, making it actively misleading rather than just outdated style.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Medium",
+      "tags": [
+        "great-expectations",
+        "versions"
+      ]
+    },
+    {
+      "question": "What is one notable architectural change associated with Airflow 3.x regarding how tasks execute relative to the metadata database?",
+      "options": [
+        "Tasks are now compiled to machine code before running",
+        "Workers were given full unrestricted direct write access to every part of the metadata database",
+        "A Task Execution interface decouples workers from needing direct access to the metadata database, improving isolation and supporting more flexible execution models",
+        "The metadata database was removed entirely in favor of in-memory state"
+      ],
+      "answerIndex": 2,
+      "explanation": "Airflow 3.x introduced a task execution interface that lets workers communicate through a defined API rather than reaching directly into the metadata database, improving isolation between the worker and the rest of the system and enabling more flexible, decoupled execution.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Hard",
+      "tags": [
+        "architecture",
+        "airflow3"
+      ]
+    },
+    {
+      "question": "Which MLflow concept does the project's documentation say to avoid, in favor of using \"aliases\" such as `@champion` instead?",
+      "options": [
+        "Runs",
+        "Experiments",
+        "Model stages (e.g., labeling a model version \"Staging\" or \"Production\")",
+        "Artifacts"
+      ],
+      "answerIndex": 2,
+      "explanation": "The documentation explicitly notes that MLflow's older model \"stages\" concept is deprecated in favor of aliases, with the project using a `@champion` alias to mark the production model rather than a stage label.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Medium",
+      "tags": [
+        "mlflow",
+        "versions"
+      ]
+    },
+    {
+      "question": "What remains true of the underlying state store across Airflow versions, including 3.x?",
+      "options": [
+        "Airflow no longer uses any database; everything is kept in worker memory",
+        "A metadata database (e.g., PostgreSQL) still backs DAG run and task instance state, regardless of version",
+        "The metadata database was replaced by a flat text log file in 3.x",
+        "Each task instance gets its own separate, independent database"
+      ],
+      "answerIndex": 1,
+      "explanation": "Despite architectural changes to how components communicate, Airflow has consistently relied on a relational metadata database to persist DAG runs, task instance states, Connections, Variables, and XComs; this remains true in 3.x.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Easy",
+      "tags": [
+        "metadata-db",
+        "architecture"
+      ]
+    },
+    {
+      "question": "Why does verifying AI-generated Airflow or Great Expectations code against current documentation matter more for these fast-evolving tools?",
+      "options": [
+        "Because verification is only needed for compiled languages, not Python",
+        "Because AI tools are incapable of producing any correct code for these libraries",
+        "Because the underlying APIs change quickly across versions, so AI assistance trained on older material can suggest deprecated or nonexistent functions (e.g., Airflow 2.x patterns or Great Expectations v0.x calls) that look plausible but do not work",
+        "Because these tools have no official documentation to check against"
+      ],
+      "answerIndex": 2,
+      "explanation": "Both Airflow and Great Expectations have undergone substantial API changes between major versions. Code suggestions that look syntactically reasonable may reflect an older version's conventions, so cross-checking against the current docs (and specifying the exact version in use) catches mismatches before they cause runtime errors or silent wrong behavior.",
+      "category": "Airflow 3.x vs 2.x",
+      "level": "Hard",
+      "tags": [
+        "genai",
+        "best-practices"
+      ]
+    },
+    {
+      "question": "According to the ingestion job's required error types, which five categories must be implemented in the data-error generation script?",
+      "options": [
+        "Login, Logout, Session, Token, and Cache",
+        "Completeness, Validity, Consistency, Schema, and Type",
+        "Latency, Throughput, Memory, CPU, and Disk",
+        "Security, Compliance, Audit, Backup, and Recovery"
+      ],
+      "answerIndex": 1,
+      "explanation": "The project specifies five required error categories: Completeness (e.g., null required values), Validity (out-of-range values), Consistency (invalid categorical values), Schema (missing required column), and Type (wrong data type) — each with row- or file-level examples.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Easy",
+      "tags": [
+        "error-types",
+        "ingestion"
+      ]
+    },
+    {
+      "question": "What must the `send_alerts` task use to generate its validation report, and what is explicitly disallowed?",
+      "options": [
+        "It must use Great Expectations Data Docs to auto-generate the report; manually building the HTML report is explicitly disallowed",
+        "It must email a PDF report; HTML is disallowed entirely",
+        "There is no requirement on the report format",
+        "It must build the HTML report manually with a templating library; Great Expectations features are disallowed"
+      ],
+      "answerIndex": 0,
+      "explanation": "The project explicitly requires Data Docs — Great Expectations' auto-generated HTML reporting feature — and calls out manual HTML report generation as something to avoid, since it bypasses the framework's built-in reporting mechanism.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Easy",
+      "tags": [
+        "great-expectations",
+        "data-docs"
+      ]
+    },
+    {
+      "question": "In the ingestion DAG, what does the `read_data` task do with the file it processes?",
+      "options": [
+        "It reads one file chosen randomly from `raw_data` and deletes it afterward, to avoid the same file being processed again on a later run",
+        "It reads every file currently in `raw_data` at once",
+        "It renames the file but leaves it in `raw_data` permanently",
+        "It copies the file to `good_data` immediately, before any validation"
+      ],
+      "answerIndex": 0,
+      "explanation": "`read_data` picks a single file at random from `raw_data`, reads its content, and deletes it from `raw_data` once read, which prevents the same file from being picked up and reprocessed by a future DAG run.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "read-data"
+      ]
+    },
+    {
+      "question": "Per the project's criticality rules, what level is assigned to an ingestion run where a required column is entirely missing from the file, even if every individual row would otherwise be valid?",
+      "options": [
+        "Low, since the row-level data itself is fine",
+        "High, because a missing column automatically qualifies as High criticality regardless of the row-level invalid percentage",
+        "Medium, treated the same as 10-50% invalid rows",
+        "No criticality is assigned to schema-level problems"
+      ],
+      "answerIndex": 1,
+      "explanation": "The criticality rule explicitly defines High as \"missing column OR >50% invalid rows\" — the OR means a missing column alone triggers High criticality immediately, independent of how many rows would individually pass validation.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "criticality",
+        "schema-error"
+      ]
+    },
+    {
+      "question": "Why does the ingestion job avoid sending a Teams alert when criticality is Low or when no issues are detected?",
+      "options": [
+        "Because Low and no-issue cases are technically impossible to detect",
+        "To avoid alert fatigue: very minor or nonexistent problems would generate frequent, low-value notifications, so alerts are reserved for medium and high criticality only",
+        "Because the Teams API rejects messages below a certain severity",
+        "Because Low-criticality issues are always false positives"
+      ],
+      "answerIndex": 1,
+      "explanation": "The documentation states explicitly that only medium or high criticality should trigger a Teams notification, and that no issues at all should also produce no alert — this filters out noise so the alert channel stays meaningful for situations that actually warrant attention.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "alerting",
+        "criticality"
+      ]
+    },
+    {
+      "question": "What happens, per `split_and_save_data`, to a file where every row fails validation?",
+      "options": [
+        "The whole file is moved to `bad_data`; none of it goes to `good_data`",
+        "The file is deleted without being saved anywhere",
+        "The file is split 50/50 regardless of the actual error distribution",
+        "The whole file is moved to `good_data` with a warning flag"
+      ],
+      "answerIndex": 0,
+      "explanation": "When all rows in a file have problems, there is nothing valid to split out, so the entire file is moved to `bad_data` as-is. `good_data` only receives rows (or whole files) that passed validation.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "split-and-save"
+      ]
+    },
+    {
+      "question": "What happens, per `split_and_save_data`, to a file where some rows are valid and some are not?",
+      "options": [
+        "The file is split into two separate files: the valid rows go to `good_data` and the invalid rows go to `bad_data`",
+        "The whole file is sent to `good_data`, with invalid rows simply ignored",
+        "The whole file is sent to `bad_data`, with valid rows simply ignored",
+        "The whole file is discarded"
+      ],
+      "answerIndex": 0,
+      "explanation": "A mixed file is split: rows that pass validation are written out to a file in `good_data`, while the rows that fail are written to a separate file in `bad_data`, so neither group of rows is lost or misclassified.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "split-and-save"
+      ]
+    },
+    {
+      "question": "In Great Expectations v1.x (GX Core), what is the role of a Checkpoint?",
+      "options": [
+        "It is a deprecated v0.x concept with no equivalent in v1.x",
+        "It defines the individual rules a column must satisfy",
+        "It only stores a snapshot of the raw input data for later debugging",
+        "It orchestrates a validation run by tying a Validation Definition (data plus an Expectation Suite) together with actions, such as building Data Docs, in a single call"
+      ],
+      "answerIndex": 3,
+      "explanation": "A Checkpoint is the orchestration layer in GX Core: it bundles one or more Validation Definitions with the actions that should follow validation (like generating Data Docs), so running the Checkpoint performs validation and its associated actions in one call rather than requiring each step to be triggered manually.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Hard",
+      "tags": [
+        "great-expectations",
+        "checkpoint"
+      ]
+    },
+    {
+      "question": "In Great Expectations v1.x, what does a Validation Definition represent, as distinct from an Expectation Suite on its own?",
+      "options": [
+        "A Validation Definition pairs a specific Batch Definition (a description of the data to validate) with an Expectation Suite (the rules to check), associating the two together",
+        "A Validation Definition replaces the need for any Expectation Suite",
+        "A Validation Definition only exists for SQL databases, never for files",
+        "A Validation Definition is just another name for an Expectation Suite"
+      ],
+      "answerIndex": 0,
+      "explanation": "An Expectation Suite is just the reusable set of rules. A Validation Definition is what associates that suite with a specific source of data (a Batch Definition), making explicit which data should be checked against which suite when a Checkpoint runs.",
+      "category": "Ingestion DAG (Project)",
+      "level": "Hard",
+      "tags": [
+        "great-expectations",
+        "validation-definition"
+      ]
+    },
+    {
+      "question": "Which three ingestion-DAG tasks are designed to run in parallel immediately after `validate_data` completes?",
+      "options": [
+        "`save_statistics`, `send_alerts`, and `split_and_save_data`",
+        "`check_for_new_data`, `make_predictions`, and `archive_data`",
+        "`load_data`, `train_model`, and `evaluate_candidate`",
+        "`read_data`, `validate_data`, and `send_alerts`"
+      ],
+      "answerIndex": 0,
+      "explanation": "Once `validate_data` finishes, three independent tasks branch off in parallel: `save_statistics` (persisting stats to the database), `send_alerts` (generating Data Docs and notifying Teams when warranted), and `split_and_save_data` (routing rows to `good_data`/`bad_data`).",
+      "category": "Ingestion DAG (Project)",
+      "level": "Hard",
+      "tags": [
+        "ingestion-dag",
+        "parallel-tasks"
+      ]
+    },
+    {
+      "question": "How often does the prediction job run, per the project's specification?",
+      "options": [
+        "Once per day",
+        "Every 1 minute",
+        "Every 2 minutes",
+        "Every 10 minutes"
+      ],
+      "answerIndex": 2,
+      "explanation": "The prediction job is scheduled to run automatically every 2 minutes, separate from the ingestion job's own 1-minute cadence for picking up new raw files.",
+      "category": "Prediction DAG (Project)",
+      "level": "Easy",
+      "tags": [
+        "prediction-dag",
+        "schedule"
+      ]
+    },
+    {
+      "question": "What two tasks compose the prediction DAG?",
+      "options": [
+        "`load_data` and `train_model`",
+        "`split_and_save_data` and `archive_data`",
+        "`read_data` and `validate_data`",
+        "`check_for_new_data` and `make_predictions`"
+      ],
+      "answerIndex": 3,
+      "explanation": "The prediction DAG is intentionally simple: `check_for_new_data` looks for newly ingested files in `good_data`, and `make_predictions` reads those files and requests predictions from the model service.",
+      "category": "Prediction DAG (Project)",
+      "level": "Easy",
+      "tags": [
+        "prediction-dag",
+        "tasks"
+      ]
+    },
+    {
+      "question": "If `check_for_new_data` finds no new files in `good_data`, what should happen at the DAG-run level?",
+      "options": [
+        "The entire DAG run should be marked as skipped, not only the downstream `make_predictions` task",
+        "The DAG run should be marked as failed to alert the team",
+        "Nothing changes; the run keeps retrying every few seconds until new data appears",
+        "Only the `make_predictions` task is marked as skipped, while the DAG run itself shows as successful"
+      ],
+      "answerIndex": 0,
+      "explanation": "The project's requirements are explicit that the *DAG run status* itself must be marked skipped when there is no new data, not just the individual `make_predictions` task — a distinction that matters for how runs are reported and reviewed in the UI.",
+      "category": "Prediction DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "prediction-dag",
+        "skipped-run"
+      ]
+    },
+    {
+      "question": "How should `make_predictions` call the model service API when there are multiple new files to score?",
+      "options": [
+        "By opening a separate persistent connection for every row",
+        "With one API call per row across all files",
+        "With one API call per file",
+        "With a single batch API call containing all the rows to predict at once"
+      ],
+      "answerIndex": 3,
+      "explanation": "The requirement is explicit: predictions must be made via a single batch API call covering all new rows, not one call per row or one call per file, to avoid unnecessary per-call overhead.",
+      "category": "Prediction DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "prediction-dag",
+        "batch-prediction"
+      ]
+    },
+    {
+      "question": "Why is a single batch API call generally preferred over many small per-row calls for making predictions?",
+      "options": [
+        "Batch calls bypass the need for any model loading at all",
+        "There is no real advantage; it is purely a stylistic preference",
+        "Batch calls are required because the model can only process exactly one batch per day",
+        "It avoids the overhead of many separate network round-trips, reducing latency and load compared to issuing one request per row"
+      ],
+      "answerIndex": 3,
+      "explanation": "Each API call carries fixed overhead (connection setup, serialization, network round-trip). Bundling all rows needing prediction into one call amortizes that overhead across the whole batch instead of paying it repeatedly for every single row.",
+      "category": "Prediction DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "batch-prediction",
+        "performance"
+      ]
+    },
+    {
+      "question": "What is explicitly NOT allowed for the prediction job to do with files in `good_data`?",
+      "options": [
+        "Delete or move them out of `good_data`",
+        "Pass their file paths to `make_predictions` via XCom",
+        "Log which files were processed",
+        "Read their contents to make predictions"
+      ],
+      "answerIndex": 0,
+      "explanation": "The prediction job is required to leave files in `good_data` untouched after making predictions; only the training DAG's `archive_data` task is allowed to move files out of `good_data`, and only after a successful promotion.",
+      "category": "Prediction DAG (Project)",
+      "level": "Hard",
+      "tags": [
+        "prediction-dag",
+        "good-data"
+      ]
+    },
+    {
+      "question": "Which component is responsible for eventually moving files out of `good_data` into `archived_data`, and under what condition?",
+      "options": [
+        "The Streamlit webapp, whenever a user views past predictions",
+        "The prediction DAG's `make_predictions` task, immediately after scoring each file",
+        "The ingestion DAG's `split_and_save_data` task, every time it runs",
+        "The training DAG's `archive_data` task, but only after a successful model promotion"
+      ],
+      "answerIndex": 3,
+      "explanation": "Archiving is tied to successful retraining, not to prediction or ingestion: only the training DAG's `archive_data` task moves files from `good_data` to `archived_data`, and only once the candidate model has actually been promoted.",
+      "category": "Prediction DAG (Project)",
+      "level": "Hard",
+      "tags": [
+        "archive-data",
+        "training-dag"
+      ]
+    },
+    {
+      "question": "What mechanism does the project's documentation hint at for `check_for_new_data` to determine which files in `good_data` are \"new\" since the last run?",
+      "options": [
+        "Deleting `good_data` entirely after each run so everything remaining is new by definition",
+        "Relying on a separate Airflow Connection that stores no state",
+        "Re-reading every file in `good_data` from scratch and re-predicting on all of them every time",
+        "Tracking the last processed file or timestamp"
+      ],
+      "answerIndex": 3,
+      "explanation": "The documentation suggests tracking the last processed file or timestamp as a hint, so each run can identify only the files that have appeared in `good_data` since the previous successful check, rather than reprocessing everything each time.",
+      "category": "Prediction DAG (Project)",
+      "level": "Hard",
+      "tags": [
+        "prediction-dag",
+        "state-tracking"
+      ]
+    },
+    {
+      "question": "How does `check_for_new_data` pass the list of newly found files to `make_predictions`?",
+      "options": [
+        "Via XCom, consistent with the broader requirement to pass data between tasks through Airflow rather than local files",
+        "By directly calling the `make_predictions` Python function from inside `check_for_new_data`",
+        "By renaming the files using a special naming convention that `make_predictions` parses",
+        "By writing the list to a temporary local file that `make_predictions` reads"
+      ],
+      "answerIndex": 0,
+      "explanation": "Following the same XCom-based data-passing requirement that applies to both DAGs, `check_for_new_data` pushes the list of new file paths, and `make_predictions` pulls that list as its input rather than relying on a shared local file.",
+      "category": "Prediction DAG (Project)",
+      "level": "Medium",
+      "tags": [
+        "prediction-dag",
+        "xcom"
+      ]
+    },
+    {
+      "question": "What does MLflow's model registry use in this project instead of the deprecated \"stages\" concept?",
+      "options": [
+        "Aliases, such as setting a `@champion` alias on the production model",
+        "A separate Git branch per model version",
+        "Manually renaming the model file on disk",
+        "Tags only, with no special production marker"
+      ],
+      "answerIndex": 0,
+      "explanation": "The project explicitly uses aliases rather than the deprecated stages concept, setting a `@champion` alias on whichever model version is currently considered production-ready.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Easy",
+      "tags": [
+        "mlflow",
+        "aliases"
+      ]
+    },
+    {
+      "question": "How does the API load the current production model from the MLflow registry, syntactically?",
+      "options": [
+        "By downloading the entire registry as a zip file",
+        "Via a hardcoded local file path that never changes",
+        "By querying the database directly for the model's binary weights",
+        "Via a URI such as `models:/ModelName@champion`"
+      ],
+      "answerIndex": 3,
+      "explanation": "MLflow's model URI scheme lets the API reference \"whichever model version currently holds the `@champion` alias for `ModelName`\" via `models:/ModelName@champion`, so the underlying version can change without the API's reference needing to change.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Medium",
+      "tags": [
+        "mlflow",
+        "model-uri"
+      ]
+    },
+    {
+      "question": "What does the `load_data` task check before loading the training dataset?",
+      "options": [
+        "Whether the previous champion model has been deleted",
+        "Whether the API service is currently online",
+        "Whether enough new data has accumulated in `good_data` since the last training run; if not, the DAG run is skipped",
+        "Whether the Grafana dashboards are currently being viewed"
+      ],
+      "answerIndex": 2,
+      "explanation": "`load_data` gates the rest of the training pipeline on data sufficiency: only if enough new data has accumulated since the last training run does it proceed to load the training dataset; otherwise the run is skipped to avoid retraining on too little new information.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Medium",
+      "tags": [
+        "training-dag",
+        "load-data"
+      ]
+    },
+    {
+      "question": "What two conditions must both be true for a candidate model to be promoted to champion?",
+      "options": [
+        "The candidate only needs to beat the champion's inference time; accuracy does not matter",
+        "The candidate is promoted automatically every time training runs, regardless of performance",
+        "The candidate must be newer in timestamp only; metrics are not considered",
+        "The candidate's primary metric must be greater than or equal to the champion's, AND the candidate's inference time must be below the defined threshold"
+      ],
+      "answerIndex": 3,
+      "explanation": "Promotion requires both a performance condition (candidate's primary metric >= champion's) and a latency condition (candidate's inference time below a defined threshold) — meeting only one of the two is not sufficient.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Medium",
+      "tags": [
+        "promotion-criteria"
+      ]
+    },
+    {
+      "question": "If the candidate model fails the promotion criteria, what should the training DAG do?",
+      "options": [
+        "Automatically retry training with the exact same data immediately",
+        "Delete the current champion model",
+        "Silently discard the candidate with no record of the comparison",
+        "Log the comparison results to MLflow and send an alert to the `ML Alerts` Teams channel explaining the reason"
+      ],
+      "answerIndex": 3,
+      "explanation": "Even a failed promotion attempt should be visible: the comparison results are logged to MLflow for traceability, and a Teams alert to the `ML Alerts` channel explains why promotion did not happen, rather than the candidate simply vanishing without a trace.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Medium",
+      "tags": [
+        "promotion-failure",
+        "alerting"
+      ]
+    },
+    {
+      "question": "What is the correct task order in the project's training DAG?",
+      "options": [
+        "archive_data → load_data → train_model → notify_api_reload",
+        "train_model → load_data → promote_to_champion → evaluate_candidate",
+        "load_data → train_model → save_training_stats → evaluate_candidate → (conditional) promote_to_champion → notify_api_reload / archive_data",
+        "evaluate_candidate → load_data → train_model → archive_data"
+      ],
+      "answerIndex": 2,
+      "explanation": "The documented flow is sequential through evaluation — load_data, train_model, save_training_stats, evaluate_candidate — followed by a conditional promote_to_champion, after which notify_api_reload and archive_data run in parallel.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Hard",
+      "tags": [
+        "training-dag",
+        "task-order"
+      ]
+    },
+    {
+      "question": "What should happen on the very first training run, when no champion model exists yet?",
+      "options": [
+        "The training DAG should fail permanently, since comparison is impossible",
+        "This edge case must be handled explicitly, e.g., by promoting the first candidate automatically since there is no existing champion to compare it against",
+        "The DAG should wait indefinitely until a champion is manually created by an administrator",
+        "The candidate should be discarded and training should never run a first time"
+      ],
+      "answerIndex": 1,
+      "explanation": "The documentation calls out the no-champion-yet case explicitly as something that needs handling — typically, promoting the very first trained candidate automatically, since the normal comparison-based promotion criteria have no baseline to compare against yet.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Hard",
+      "tags": [
+        "training-dag",
+        "first-run"
+      ]
+    },
+    {
+      "question": "Why does `archive_data` only run after a successful promotion, rather than always running after training?",
+      "options": [
+        "Because `archive_data` is unrelated to the training process entirely",
+        "Because the training data should only be moved out of `good_data` once it is confirmed that the resulting candidate model was actually accepted as the new champion",
+        "Because archiving data before promotion would violate MLflow's licensing terms",
+        "Because `archive_data` always runs first, before training even starts"
+      ],
+      "answerIndex": 1,
+      "explanation": "Archiving the data used for training is conditioned on a successful promotion so that, if the candidate is rejected, the same data remains available in `good_data` rather than being moved away based on a training run that did not actually produce an accepted model.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Hard",
+      "tags": [
+        "archive-data",
+        "promotion"
+      ]
+    },
+    {
+      "question": "Per the project's bonus requirement for drift-triggered retraining, what two conditions must both be satisfied to automatically trigger the training DAG?",
+      "options": [
+        "Drift must be detected, and it must be a Monday",
+        "Significant drift must be detected by monitoring AND enough new data must have accumulated; drift alone is not sufficient",
+        "Enough new data must exist; drift detection is optional",
+        "The champion model must already have failed in production"
+      ],
+      "answerIndex": 1,
+      "explanation": "The bonus condition is explicitly an AND, not an OR: significant drift alone does not trigger retraining, because the model also needs sufficient new data to learn from — both conditions must hold together.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Hard",
+      "tags": [
+        "drift",
+        "retraining-trigger"
+      ]
+    },
+    {
+      "question": "Why does the project recommend storing the model version alongside each prediction in the database?",
+      "options": [
+        "Because the API requires a model version field to start at all, regardless of monitoring needs",
+        "To let the webapp choose which model version to use for each individual request",
+        "To make the database file size larger for testing purposes",
+        "So dashboards can distinguish prediction/model behavior before and after a retraining or promotion event"
+      ],
+      "answerIndex": 3,
+      "explanation": "Tagging each stored prediction with the model version that produced it lets monitoring dashboards split and compare behavior across model versions over time, making it possible to see whether a retraining/promotion event coincided with a shift in prediction behavior.",
+      "category": "Training DAG & MLflow (Project)",
+      "level": "Medium",
+      "tags": [
+        "monitoring",
+        "model-version"
+      ]
+    }
+  ]
+}

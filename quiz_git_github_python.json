@@ -6,12 +6,12 @@
     {
       "question": "What does `git init` do when run inside an existing folder of files?",
       "options": [
-        "Uploads the folder to a remote server automatically",
         "Creates a new, empty `.git` subdirectory that turns the folder into a Git repository",
         "Creates the first commit containing all existing files",
-        "Deletes any existing version history in the folder"
+        "Deletes any existing version history in the folder",
+        "Uploads the folder to a remote server automatically"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`git init` only creates the `.git` metadata directory (objects, refs, HEAD); it does not stage or commit anything automatically, and it never touches a remote. Existing files remain untracked until explicitly added.",
       "category": "Git Fundamentals",
       "level": "Easy",
@@ -23,12 +23,12 @@
     {
       "question": "Which statement correctly distinguishes `git clone` from `git init`?",
       "options": [
-        "`git clone` only works with HTTPS, `git init` only works with SSH",
-        "`git init` starts a brand-new repository locally, while `git clone` copies an existing remote repository (history, branches, and a configured `origin` remote) to a local machine",
         "They are interchangeable commands that produce identical results",
-        "`git clone` creates a repository without a `.git` folder"
+        "`git clone` creates a repository without a `.git` folder",
+        "`git clone` only works with HTTPS, `git init` only works with SSH",
+        "`git init` starts a brand-new repository locally, while `git clone` copies an existing remote repository (history, branches, and a configured `origin` remote) to a local machine"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`git clone` downloads an existing repository's full history and automatically configures `origin`. `git init` creates a fresh repository with no history and no remotes configured. Protocol choice (SSH/HTTPS) is independent of which command is used.",
       "category": "Git Fundamentals",
       "level": "Easy",
@@ -57,12 +57,12 @@
     {
       "question": "What is the primary purpose of the staging area (the \"index\") in Git's three-tree architecture?",
       "options": [
-        "It permanently stores every past version of a file for backup purposes",
-        "It lets a subset of working-directory changes be selected and prepared into the next commit, separate from the rest of the working directory",
         "It is a temporary cache that is deleted automatically after every `git push`",
-        "It replaces the need for a working directory entirely"
+        "It replaces the need for a working directory entirely",
+        "It permanently stores every past version of a file for backup purposes",
+        "It lets a subset of working-directory changes be selected and prepared into the next commit, separate from the rest of the working directory"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "The staging area sits between the working directory and the repository (commit history). It allows partial or selective commits: a developer can stage only some changed files or even some hunks of a file with `git add -p`, while leaving other modifications unstaged for a later commit.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -74,12 +74,12 @@
     {
       "question": "Running `git commit` without the `-m` flag will:",
       "options": [
+        "Commit silently with an empty message",
         "Fail immediately with an error because a message is mandatory",
         "Open the configured text editor so a commit message can be written, with the commit only finalized after saving and closing it",
-        "Automatically commit with the message \"WIP\"",
-        "Commit silently with an empty message"
+        "Automatically commit with the message \"WIP\""
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Without `-m`, Git opens whatever editor is set via `core.editor` (or a system default) so a multi-line message can be composed. Closing the editor without entering text aborts the commit; it does not silently default to \"WIP\" or an empty message.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -91,12 +91,12 @@
     {
       "question": "Which `git log` flag set produces a condensed, one-line-per-commit history with a visual branch graph?",
       "options": [
-        "git log --stat --follow",
         "git log --oneline --graph",
         "git log -p --reverse",
-        "git log --name-only --abbrev-commit"
+        "git log --name-only --abbrev-commit",
+        "git log --stat --follow"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`--oneline` condenses each commit to its abbreviated hash and subject line, and `--graph` draws ASCII branch/merge lines alongside it, which together give a compact topology overview. `-p` shows full diffs (verbose), and `--stat`/`--name-only` list changed files rather than drawing the graph.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -108,12 +108,12 @@
     {
       "question": "What is the key difference between `git diff` and `git diff --staged` (equivalently `--cached`)?",
       "options": [
-        "`git diff` shows committed changes; `git diff --staged` shows uncommitted changes",
         "There is no difference; both flags are aliases",
         "`git diff` compares the working directory against the staging area (unstaged edits); `git diff --staged` compares the staging area against the last commit (what would be committed next)",
-        "`git diff --staged` only works after a `git push`"
+        "`git diff --staged` only works after a `git push`",
+        "`git diff` shows committed changes; `git diff --staged` shows uncommitted changes"
       ],
-      "answerIndex": 2,
+      "answerIndex": 1,
       "explanation": "Plain `git diff` reveals what has changed in the working directory but has not been staged yet. `git diff --staged` reveals what is currently staged and would be included if `git commit` were run right now. Confusing the two is a common source of \"why isn't my change showing up\" bugs.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -125,12 +125,12 @@
     {
       "question": "A `.gitignore` file lists `*.log`. A file `debug.log` was already committed to the repository before this rule was added. What happens?",
       "options": [
+        "The rule is ignored entirely because the file predates it",
         "`debug.log` is automatically removed from the repository on the next commit",
         "`.gitignore` only prevents *untracked* files matching the pattern from being added; an already-tracked file keeps being tracked and must be removed explicitly (e.g. with `git rm --cached`)",
-        "Git throws an error because a tracked file conflicts with `.gitignore`",
-        "The rule is ignored entirely because the file predates it"
+        "Git throws an error because a tracked file conflicts with `.gitignore`"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`.gitignore` rules only affect files Git does not yet know about. Once a file is tracked, Git continues tracking it regardless of matching ignore patterns; removing it from tracking requires an explicit `git rm --cached <file>` (which untracks but can keep the file on disk) followed by a commit.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -142,12 +142,12 @@
     {
       "question": "What is the scope difference between `git config --global user.email \"x@y.com\"` and `git config user.email \"x@y.com\"` (run without `--global` inside a repo)?",
       "options": [
+        "`--global` requires administrator/root privileges while the local version does not",
         "They are identical; `--global` is purely cosmetic",
         "`--global` writes to the user-level config (`~/.gitconfig`), applying to all repositories for that user; without it, the setting writes to the current repository's local config (`.git/config`), overriding the global value only there",
-        "Without `--global`, the setting only applies for the current terminal session and is lost afterward",
-        "`--global` requires administrator/root privileges while the local version does not"
+        "Without `--global`, the setting only applies for the current terminal session and is lost afterward"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Git config has multiple scopes (system, global, local), with local taking precedence over global. A per-repository email (common for separating work and personal commit identities) is set without `--global`, while a default identity for all repos is set with `--global`. Neither requires elevated privileges.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -159,12 +159,12 @@
     {
       "question": "Why does every Git commit have a unique SHA-1 (or SHA-256, depending on configuration) hash identifier?",
       "options": [
-        "The hash is a randomly generated value with no relation to the commit's contents",
-        "The hash is computed from the commit's content (tree snapshot, parent commit(s), author, timestamp, message), so any change to that content produces a completely different hash, making history tamper-evident",
         "The hash is simply an incrementing counter, similar to an auto-increment database ID",
-        "The hash is assigned by the remote server (e.g. GitHub) only after a push"
+        "The hash is assigned by the remote server (e.g. GitHub) only after a push",
+        "The hash is a randomly generated value with no relation to the commit's contents",
+        "The hash is computed from the commit's content (tree snapshot, parent commit(s), author, timestamp, message), so any change to that content produces a completely different hash, making history tamper-evident"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Git is a content-addressable system: every object (blob, tree, commit) is identified by a hash of its own content. Because the hash includes the parent pointer(s), changing any ancestor commit changes that commit's hash and cascades to every descendant, which is exactly what makes rewritten history (e.g. after a rebase) detectable and why amended commits get new hashes.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -176,12 +176,12 @@
     {
       "question": "What does `HEAD` refer to in a typical Git repository?",
       "options": [
-        "The very first commit ever made in the repository",
         "A pointer to the commit at the tip of the currently checked-out branch (or, in detached state, directly to a commit)",
         "The remote repository's default branch",
-        "The most recently modified file in the working directory"
+        "The most recently modified file in the working directory",
+        "The very first commit ever made in the repository"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`HEAD` is a movable reference that normally points to a branch reference (e.g. `refs/heads/main`), which in turn points to the latest commit on that branch. Checking out a specific commit instead of a branch puts the repository in \"detached HEAD\" state, where `HEAD` points straight at that commit.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -210,12 +210,12 @@
     {
       "question": "Which command displays the full metadata and diff of a single specific commit, given its hash?",
       "options": [
-        "git show <commit-hash>",
-        "git status <commit-hash>",
         "git branch <commit-hash>",
-        "git fetch <commit-hash>"
+        "git fetch <commit-hash>",
+        "git show <commit-hash>",
+        "git status <commit-hash>"
       ],
-      "answerIndex": 0,
+      "answerIndex": 2,
       "explanation": "`git show <hash>` prints the commit's author, date, message, and the diff it introduced. `git status` only reports the current working-directory/staging state (it takes no commit argument), `git branch` lists or manages branches, and `git fetch` downloads remote history rather than displaying one commit.",
       "category": "Git Fundamentals",
       "level": "Easy",
@@ -227,12 +227,12 @@
     {
       "question": "What is the recommended way to remove a tracked file from both the working directory and future commits?",
       "options": [
+        "Rename the file using the operating system, then run `git push --force`",
         "Delete the file with the operating system's file explorer, then run `git commit` directly",
         "Run `git rm <file>`, which deletes the file from the working directory and stages the removal in one step, then commit",
-        "Edit `.gitignore` to add the file's name",
-        "Rename the file using the operating system, then run `git push --force`"
+        "Edit `.gitignore` to add the file's name"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`git rm` deletes the file and stages that deletion simultaneously, so a single commit records the removal cleanly. Deleting the file manually still requires a separate `git add` (or `git rm`) afterward to stage the deletion; editing `.gitignore` only stops *future* tracking and does not remove the existing history entry; renaming plus a force push is unrelated and risky.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -244,12 +244,12 @@
     {
       "question": "Which command both renames a file on disk and stages the rename in a single step?",
       "options": [
-        "git rename <old> <new>",
-        "git mv <old> <new>",
         "git cp <old> <new>",
-        "git checkout --rename <old> <new>"
+        "git checkout --rename <old> <new>",
+        "git rename <old> <new>",
+        "git mv <old> <new>"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`git mv` is a convenience command equivalent to running the OS-level move/rename followed by `git add` on both the new and old paths. There is no `git rename`, `git cp`, or `--rename` flag on `checkout` in standard Git.",
       "category": "Git Fundamentals",
       "level": "Easy",
@@ -261,12 +261,12 @@
     {
       "question": "What information does `git blame <file>` provide?",
       "options": [
-        "A list of all contributors ranked by total number of commits",
         "For each line currently in the file, which commit (and author) last modified that line",
         "A diff between the file's current version and its first-ever version",
-        "A count of how many times the file has been deleted and restored"
+        "A count of how many times the file has been deleted and restored",
+        "A list of all contributors ranked by total number of commits"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`git blame` annotates each line of a file with the commit hash, author, and date of the last change to that specific line, which is useful for tracing the origin of a bug or an unusual piece of code. It does not rank contributors or compute a single overall diff.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -278,12 +278,12 @@
     {
       "question": "Inside a Git repository folder, what is the structural relationship between the \"working tree\" and the \".git\" directory?",
       "options": [
-        "They are two names for the exact same folder",
         "The working tree is the visible set of checked-out files a person edits directly; the `.git` directory is a hidden subfolder holding the compressed history, objects, refs, and configuration that makes version control possible",
         "The `.git` directory only exists after the first `git push`",
-        "The working tree is stored on the remote server, and `.git` is stored only locally"
+        "The working tree is stored on the remote server, and `.git` is stored only locally",
+        "They are two names for the exact same folder"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "The working tree is the actual files visible and editable on disk. The `.git` directory (created immediately by `git init` or `git clone`) is where Git stores all of its internal data: commit objects, the staging index, branch refs, and configuration. Both live on the same machine from the start.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -312,12 +312,12 @@
     {
       "question": "What is the essential difference between `git fetch` and `git pull`?",
       "options": [
-        "`git fetch` requires authentication while `git pull` does not",
         "`git fetch` downloads new commits, branches, and tags from the remote into local remote-tracking refs without touching the current working branch; `git pull` does the same download and then immediately merges (or rebases) those changes into the current branch",
         "`git pull` only works on the `main` branch",
-        "They are identical aliases of the same underlying operation"
+        "They are identical aliases of the same underlying operation",
+        "`git fetch` requires authentication while `git pull` does not"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`git pull` is effectively `git fetch` followed by `git merge` (or `git rebase`, depending on configuration). Fetching alone is non-destructive: it updates remote-tracking branches like `origin/main` so the new commits can be inspected before deciding whether and how to integrate them.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -363,12 +363,12 @@
     {
       "question": "Which sequence of file states correctly matches Git's terminology, from least to most \"committed\"?",
       "options": [
+        "There is no defined order; all states are equivalent",
         "Committed -> Staged -> Modified -> Untracked",
         "Untracked / Modified (working directory) -> Staged (index) -> Committed (repository history)",
-        "Staged -> Untracked -> Committed -> Modified",
-        "There is no defined order; all states are equivalent"
+        "Staged -> Untracked -> Committed -> Modified"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "A new file starts untracked; once tracked, edits make it modified relative to the last commit. Running `git add` moves it to staged. Running `git commit` records the staged snapshot permanently into the repository's history. This staged progression is the core mental model behind nearly every Git command.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -380,12 +380,12 @@
     {
       "question": "Why might a project's `.gitignore` commonly include entries like `__pycache__/`, `.venv/`, and `*.pyc` for a Python project?",
       "options": [
-        "Because Git cannot technically store binary or compiled files",
         "Because these are machine-generated or environment-specific artifacts that should be regenerated locally rather than version-controlled, which keeps the repository smaller and avoids meaningless diffs/conflicts between machines",
         "Because GitHub automatically deletes them if they are committed",
-        "Because Python requires these paths to be excluded for the interpreter to run"
+        "Because Python requires these paths to be excluded for the interpreter to run",
+        "Because Git cannot technically store binary or compiled files"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Compiled bytecode caches and virtual environment folders are derived artifacts tied to a specific machine/Python version; versioning them bloats the repository and creates noisy, irrelevant diffs across different developers' environments. Git is fully capable of storing binary files; nothing about Python execution requires excluding them from version control.",
       "category": "Git Fundamentals",
       "level": "Medium",
@@ -397,12 +397,12 @@
     {
       "question": "Two different commits in the same repository can never share the same hash unless:",
       "options": [
-        "They have the exact same content, parent(s), author, and timestamp — which is what the hash is derived from",
         "They are on the same branch",
         "They were both created by the same author, regardless of content",
-        "The repository has fewer than 100 commits"
+        "The repository has fewer than 100 commits",
+        "They have the exact same content, parent(s), author, and timestamp — which is what the hash is derived from"
       ],
-      "answerIndex": 0,
+      "answerIndex": 3,
       "explanation": "Because the commit hash is a deterministic function of the commit's full content (tree, parents, author, committer, timestamps, message), two commits collide only if all of those inputs are identical — which in practice means they are the same commit referenced from two places, not two genuinely different commits. Branch membership and commit count are irrelevant to hash collisions.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -414,12 +414,12 @@
     {
       "question": "What does it mean that Git is a \"distributed\" version control system, in contrast to older centralized systems?",
       "options": [
+        "Distributed systems require a blockchain-based consensus mechanism for commits",
         "Commits are physically split across multiple servers for load balancing",
         "Every clone of a repository contains the entire history, so most operations (commit, branch, log, diff) can be performed fully offline, with networking only needed to sync with other copies",
-        "Only the latest snapshot is distributed; full history lives on one central server",
-        "Distributed systems require a blockchain-based consensus mechanism for commits"
+        "Only the latest snapshot is distributed; full history lives on one central server"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Unlike centralized systems (e.g. older Subversion/CVS setups) where a central server holds the canonical history and most actions require contacting it, Git gives every clone a full local copy of history. Pushing and fetching are the only operations requiring network access to a remote; everything else works offline.",
       "category": "Git Fundamentals",
       "level": "Hard",
@@ -448,12 +448,12 @@
     {
       "question": "What is the relationship between `git checkout -b new-branch` and `git switch -c new-branch`?",
       "options": [
-        "They are unrelated; `switch` only renames branches",
         "Both create a new branch from the current commit and immediately check it out; `switch` was introduced as a clearer, purpose-specific replacement for the overloaded `checkout` command",
         "`checkout -b` creates a remote branch, `switch -c` creates a local branch",
-        "`switch -c` requires the branch to already exist"
+        "`switch -c` requires the branch to already exist",
+        "They are unrelated; `switch` only renames branches"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`git checkout` historically handled branch switching, file restoration, and branch creation all at once, which made it confusing. Newer Git versions added `git switch` (for branches) and `git restore` (for files) as clearer, narrower-purpose commands; `switch -c` and `checkout -b` achieve the same \"create and move to\" result.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -465,12 +465,12 @@
     {
       "question": "Under what condition does `git merge` perform a \"fast-forward\" merge instead of creating a merge commit?",
       "options": [
+        "Never; fast-forward merges were removed in modern Git",
         "Whenever the `--ff` flag is passed explicitly, regardless of history",
         "When the current branch's tip is a direct ancestor of the branch being merged in (i.e. the current branch has no commits that the other branch lacks), so the branch pointer can simply move forward",
-        "Whenever both branches have the exact same number of commits",
-        "Never; fast-forward merges were removed in modern Git"
+        "Whenever both branches have the exact same number of commits"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "A fast-forward is possible only when there is a straight, unbroken line from the current branch tip to the target commit — meaning the current branch has not diverged. Git then simply advances the branch pointer with no new merge commit. If the current branch has its own commits the other branch lacks, history has diverged and a true three-way merge (or rebase) is needed instead.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -499,12 +499,12 @@
     {
       "question": "During a merge conflict, a file contains `<<<<<<< HEAD`, a section, `=======`, another section, and `>>>>>>> feature-branch`. What do the two sections represent?",
       "options": [
-        "Random debug output that should be deleted without reading",
-        "The version from the current branch (HEAD) above the `=======` line, and the version from the branch being merged in (`feature-branch`) below it — both need to be reconciled manually into the final content",
         "A syntax error that Git introduced by mistake",
-        "Two unrelated files Git accidentally combined"
+        "Two unrelated files Git accidentally combined",
+        "Random debug output that should be deleted without reading",
+        "The version from the current branch (HEAD) above the `=======` line, and the version from the branch being merged in (`feature-branch`) below it — both need to be reconciled manually into the final content"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Conflict markers delimit the two competing versions of the same lines: everything between `<<<<<<< HEAD` and `=======` is the current branch's version, and everything between `=======` and `>>>>>>> feature-branch` is the incoming branch's version. Resolving the conflict means editing the file to the desired final content and removing all three marker lines before staging and committing.",
       "category": "Git Branching & Merging",
       "level": "Hard",
@@ -551,12 +551,12 @@
     {
       "question": "What is `git rebase -i` (interactive rebase) commonly used for before opening a pull request?",
       "options": [
-        "To permanently delete a branch from the remote",
-        "To clean up local commit history — for example squashing several small \"fix typo\" commits into one meaningful commit, reordering commits, or editing commit messages — before sharing the branch",
         "To automatically resolve all merge conflicts without review",
-        "To convert a feature branch into a tag"
+        "To convert a feature branch into a tag",
+        "To permanently delete a branch from the remote",
+        "To clean up local commit history — for example squashing several small \"fix typo\" commits into one meaningful commit, reordering commits, or editing commit messages — before sharing the branch"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Interactive rebase opens an editable list of commits where each can be kept, squashed into the previous one, edited, reworded, or reordered. This is a common cleanup step on a *local, not-yet-shared* branch to present a clear, logical commit history rather than a noisy sequence of work-in-progress commits.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -568,12 +568,12 @@
     {
       "question": "What does it mean to be in a \"detached HEAD\" state?",
       "options": [
-        "Git has lost connection to the remote repository",
-        "`HEAD` points directly at a specific commit rather than at a branch reference, so new commits made in this state are not tracked by any branch and can become unreachable (and eventually garbage-collected) once another branch is checked out",
         "The current branch has been deleted but files remain",
-        "The repository has more than one `HEAD` file by mistake"
+        "The repository has more than one `HEAD` file by mistake",
+        "Git has lost connection to the remote repository",
+        "`HEAD` points directly at a specific commit rather than at a branch reference, so new commits made in this state are not tracked by any branch and can become unreachable (and eventually garbage-collected) once another branch is checked out"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Checking out a specific commit hash or a tag (rather than a branch name) detaches `HEAD` from any branch. Any new commits made there have no branch pointer keeping them reachable; switching away without first creating a branch to capture them risks those commits becoming orphaned and eventually cleaned up by garbage collection.",
       "category": "Git Branching & Merging",
       "level": "Hard",
@@ -584,12 +584,12 @@
     {
       "question": "What problem does `git stash` solve?",
       "options": [
-        "It permanently deletes uncommitted changes that are no longer wanted",
         "It temporarily shelves uncommitted working-directory and staged changes onto a stack, restoring a clean working directory so something else (e.g. switching branches) can be done, with the changes re-applicable later via `git stash pop` or `git stash apply`",
         "It automatically commits all current changes with a generated message",
-        "It creates a backup copy of the entire repository on the remote"
+        "It creates a backup copy of the entire repository on the remote",
+        "It permanently deletes uncommitted changes that are no longer wanted"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`git stash` is useful when work is in progress but not ready to commit, yet something urgent (like switching branches to fix a bug) requires a clean working directory. The changes are saved on a stash stack and can be restored later, rather than being lost or forced into a premature commit.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -634,12 +634,12 @@
     {
       "question": "What is the practical difference between a lightweight tag and an annotated tag in Git?",
       "options": [
-        "Lightweight tags can only be created on the `main` branch",
         "A lightweight tag is just a fixed pointer (a name) to a specific commit; an annotated tag is a full Git object that stores a tagger name, date, and message, similar to a commit, and is generally recommended for release markers",
         "Annotated tags automatically trigger a CI pipeline; lightweight tags never do",
-        "Lightweight tags can be modified after creation; annotated tags cannot"
+        "Lightweight tags can be modified after creation; annotated tags cannot",
+        "Lightweight tags can only be created on the `main` branch"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Lightweight tags (`git tag v1.0`) are simple refs with no extra metadata. Annotated tags (`git tag -a v1.0 -m \"message\"`) create a dedicated tag object carrying metadata, which is why release versions typically use annotated tags. Neither type is inherently mutable or tied to CI triggers by default; CI behavior depends entirely on how a pipeline is configured to react to tag pushes.",
       "category": "Git Branching & Merging",
       "level": "Hard",
@@ -651,12 +651,12 @@
     {
       "question": "What is the difference between `git branch -d feature` and `git branch -D feature`?",
       "options": [
-        "`-d` deletes the branch only locally, `-D` deletes it locally and on the remote",
-        "`-d` performs a \"safe\" delete that refuses if the branch has unmerged commits; `-D` force-deletes the branch regardless of merge status",
         "`-D` only works on remote-tracking branches",
-        "They are identical; the case of the flag is ignored by Git"
+        "They are identical; the case of the flag is ignored by Git",
+        "`-d` deletes the branch only locally, `-D` deletes it locally and on the remote",
+        "`-d` performs a \"safe\" delete that refuses if the branch has unmerged commits; `-D` force-deletes the branch regardless of merge status"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`-d` is the safe lowercase option: Git checks whether the branch's commits are reachable from elsewhere (e.g. already merged) and aborts the deletion if not, preventing accidental loss of work. `-D` is shorthand for `--delete --force` and deletes unconditionally, even if commits would become unreachable.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -668,12 +668,12 @@
     {
       "question": "A merge has started and produced conflicts that look too complicated to resolve right now. Which command cleanly returns the repository to its pre-merge state?",
       "options": [
-        "git reset --hard origin/main",
         "git merge --abort",
         "git checkout .",
-        "git stash"
+        "git stash",
+        "git reset --hard origin/main"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`git merge --abort` cancels the in-progress merge and restores the working directory and index to exactly how they were before the merge attempt started. `git checkout .` only discards working-directory edits to tracked files and would not properly clean up merge state; `reset --hard origin/main` is far more destructive and unrelated to the local branch's pending work; `git stash` does not work cleanly mid-conflict.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -685,12 +685,12 @@
     {
       "question": "Similarly, which command cancels an in-progress interactive or standard rebase and restores the branch to its pre-rebase state?",
       "options": [
+        "git pull --abort",
         "git rebase --abort",
         "git commit --abort",
-        "git branch --reset",
-        "git pull --abort"
+        "git branch --reset"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "`git rebase --abort` stops the rebase operation and moves the branch pointer back to where it was before the rebase began, discarding any partially replayed commits. The other options either do not exist as written or apply to unrelated operations.",
       "category": "Git Branching & Merging",
       "level": "Easy",
@@ -701,12 +701,12 @@
     {
       "question": "What is the \"golden rule of rebasing\" that most Git guides emphasize?",
       "options": [
+        "A branch can only be rebased once in its lifetime",
         "Never rebase a branch that has already been pushed and is being used by other people, because rebasing rewrites commit hashes and will create divergent, conflicting histories for anyone who already pulled the old commits",
         "Always rebase instead of merging, with no exceptions",
-        "Rebase must be run with administrator privileges",
-        "A branch can only be rebased once in its lifetime"
+        "Rebase must be run with administrator privileges"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "Because rebasing creates new commits with new hashes for what was previously shared history, anyone who already has the old commits will see them as a separate, diverging history from the rewritten branch, leading to confusing duplicate commits or forced pushes that can overwrite others' work. The safe pattern is to rebase only commits that are still private/local.",
       "category": "Git Branching & Merging",
       "level": "Hard",
@@ -735,12 +735,12 @@
     {
       "question": "On `main`, a feature branch was created and `main` has received zero new commits since. After finishing the feature and merging it back into `main`, what kind of merge occurs by default?",
       "options": [
-        "A three-way merge with conflicts, because the branches diverged",
-        "A fast-forward merge, because `main`'s pointer can simply move forward to the feature branch's tip with no divergence to reconcile",
         "Git refuses the merge until a rebase is performed",
-        "An octopus merge"
+        "An octopus merge",
+        "A three-way merge with conflicts, because the branches diverged",
+        "A fast-forward merge, because `main`'s pointer can simply move forward to the feature branch's tip with no divergence to reconcile"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Since `main` received no new commits while the feature branch was being developed, `main`'s tip remains an ancestor of the feature branch's tip — the textbook condition for a fast-forward. No three-way comparison or conflict resolution is needed because there is nothing on `main`'s side to reconcile.",
       "category": "Git Branching & Merging",
       "level": "Medium",
@@ -752,12 +752,12 @@
     {
       "question": "After Git reports merge conflicts in two files, what is the correct general workflow to complete the merge?",
       "options": [
-        "Run `git merge --force` to override the conflicts automatically",
         "Open each conflicted file, manually edit the content to the desired final version (removing the conflict markers), then `git add` each resolved file, and finally run `git commit` to finalize the merge",
         "Delete the conflicted files and recreate them from scratch",
-        "Conflicts resolve themselves automatically after `git push`"
+        "Conflicts resolve themselves automatically after `git push`",
+        "Run `git merge --force` to override the conflicts automatically"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Git pauses mid-merge and marks conflicted files; resolving them is a manual step of editing the actual desired content, removing the `<<<<<<<`/`=======`/`>>>>>>>` markers, staging the resolved files, and committing to record the completed merge. There is no `--force` flag for `git merge`, and nothing resolves automatically on push.",
       "category": "Git Branching & Merging",
       "level": "Hard",
@@ -769,12 +769,12 @@
     {
       "question": "What problem does using an SSH key with GitHub solve, compared to authenticating with a username and password on every operation?",
       "options": [
-        "It makes the repository's contents publicly downloadable",
         "It lets a machine prove its identity to GitHub using a cryptographic key pair instead of typing credentials repeatedly, and GitHub has disabled plain password authentication for Git operations in favor of SSH keys or tokens",
         "It removes the need for a GitHub account entirely",
-        "It automatically encrypts all files inside the repository"
+        "It automatically encrypts all files inside the repository",
+        "It makes the repository's contents publicly downloadable"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "SSH key authentication identifies a specific machine to GitHub via public-key cryptography, avoiding repeated password prompts and the security risk of typing credentials over and over. GitHub now requires SSH keys or personal access tokens for Git operations rather than account passwords; it does not affect repository visibility or file encryption.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -786,12 +786,12 @@
     {
       "question": "In an SSH key pair used for GitHub authentication, which statement correctly describes the public and private keys?",
       "options": [
+        "Public and private keys are interchangeable and either can be uploaded",
         "Both keys must be uploaded to GitHub for the pair to work",
         "The private key stays only on the local machine and must never be shared; the public key is the one uploaded to the GitHub account, and GitHub uses it to verify requests signed with the matching private key",
-        "The public key stays local; the private key is uploaded to GitHub",
-        "Public and private keys are interchangeable and either can be uploaded"
+        "The public key stays local; the private key is uploaded to GitHub"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Public-key cryptography is asymmetric: the private key signs/proves identity and must remain secret on the local machine, while the public key can be shared freely and is what gets added to the GitHub account settings. Uploading a private key (or mixing up the two) would defeat the security model entirely.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -803,12 +803,12 @@
     {
       "question": "Which command is used to generate a new SSH key pair on most systems, as the first step before adding a key to a GitHub account?",
       "options": [
-        "git ssh-add",
-        "ssh-keygen",
         "github auth login",
-        "git config --ssh"
+        "git config --ssh",
+        "git ssh-add",
+        "ssh-keygen"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`ssh-keygen` is the standard tool (part of OpenSSH, not Git itself) used to generate a new public/private key pair, typically saved under `~/.ssh/`. `git config --ssh` is not a real flag, and `github auth login` belongs to the separate GitHub CLI tool (`gh`), not core Git or key generation.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -837,12 +837,12 @@
     {
       "question": "Which of these is a valid SSH-style GitHub clone URL (as opposed to HTTPS)?",
       "options": [
-        "https://github.com/username/repo.git",
-        "ftp://github.com/username/repo",
         "git@github.com:username/repo.git",
-        "github://username/repo.git"
+        "github://username/repo.git",
+        "https://github.com/username/repo.git",
+        "ftp://github.com/username/repo"
       ],
-      "answerIndex": 2,
+      "answerIndex": 0,
       "explanation": "SSH-style GitHub URLs follow the `git@github.com:<owner>/<repo>.git` pattern (using a colon, not a slash, after the host). The `https://...` form is the HTTPS alternative; `ftp://` and `github://` are not protocols GitHub uses for Git operations.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -854,12 +854,12 @@
     {
       "question": "What is the key difference between forking a repository and being added as a collaborator on it?",
       "options": [
-        "Forking and being a collaborator are functionally identical on GitHub",
-        "Forking creates a personal copy of the repository under one's own account (used to propose changes via pull requests without write access to the original), while being a collaborator grants direct push access to the original repository itself",
         "Collaborators can only read code, never write it",
-        "Forking is only possible for public repositories owned by an organization"
+        "Forking is only possible for public repositories owned by an organization",
+        "Forking and being a collaborator are functionally identical on GitHub",
+        "Forking creates a personal copy of the repository under one's own account (used to propose changes via pull requests without write access to the original), while being a collaborator grants direct push access to the original repository itself"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Forking is the standard open-source contribution model: anyone can fork a public repo, make changes in their own copy, and submit a pull request back without needing write access. Being added as a collaborator instead grants direct push permissions to the original repository, which is the more common setup for small private teams or coursework submissions.",
       "category": "GitHub Collaboration",
       "level": "Hard",
@@ -871,12 +871,12 @@
     {
       "question": "What is the core purpose of a Pull Request (PR) on GitHub?",
       "options": [
+        "To download a copy of the repository to a local machine",
         "To permanently merge two branches with no review step",
         "To propose that changes from one branch be reviewed, discussed, and (after approval and/or passing checks) merged into another branch, rather than merging directly without visibility",
-        "To request that GitHub deletes a branch",
-        "To download a copy of the repository to a local machine"
+        "To request that GitHub deletes a branch"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "A PR is a request to integrate a set of changes, paired with a review/discussion interface (comments, diffs, suggested edits) and, often, automated CI checks that must pass before merging is allowed. It is not an automatic, unreviewed merge, nor related to branch deletion or cloning.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -888,12 +888,12 @@
     {
       "question": "When creating a new private repository for coursework and adding an instructor as a collaborator, what access does that grant the instructor?",
       "options": [
-        "Only the ability to view the repository's name, with no access to its contents",
-        "Direct read (and typically write, depending on the assigned role) access to the private repository's contents, exactly as if the instructor were a regular team member",
         "Automatic ownership transfer of the repository",
-        "Access only after the repository is made public"
+        "Access only after the repository is made public",
+        "Only the ability to view the repository's name, with no access to its contents",
+        "Direct read (and typically write, depending on the assigned role) access to the private repository's contents, exactly as if the instructor were a regular team member"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Adding a collaborator to a private repository grants that person the access level chosen when inviting them (commonly read or write), letting them browse code, history, and (for grading purposes) clone or review it without the repository ever needing to be public.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -922,12 +922,12 @@
     {
       "question": "What is the purpose of GitHub branch protection rules (e.g. on `main`)?",
       "options": [
+        "They only apply to public repositories",
         "They make the branch read-only forever, even to repository administrators",
         "They let a repository enforce requirements before changes can land on a protected branch — for example requiring passing status checks, a minimum number of approving reviews, or disallowing direct pushes — to keep that branch stable",
-        "They automatically protect the branch from being deleted only, with no other effect",
-        "They only apply to public repositories"
+        "They automatically protect the branch from being deleted only, with no other effect"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Branch protection is a configurable safety net: typical rules require pull requests (rather than direct pushes), passing CI checks, and/or reviewer approvals before a merge into the protected branch is allowed. It is not an absolute permanent lock even for admins (rules can be configured with or without admin exemptions) and applies equally to private and public repositories.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -939,12 +939,12 @@
     {
       "question": "What does the `-u` (or `--set-upstream`) flag do in `git push -u origin my-branch`?",
       "options": [
-        "It uploads the branch with elevated administrator permissions",
-        "It links the local branch to `origin/my-branch` as its upstream tracking branch, so future plain `git push` / `git pull` commands on this branch know which remote branch to sync with automatically",
         "It deletes any existing remote branch with the same name before pushing",
-        "It is required only the very first time any repository is pushed, regardless of branch"
+        "It is required only the very first time any repository is pushed, regardless of branch",
+        "It uploads the branch with elevated administrator permissions",
+        "It links the local branch to `origin/my-branch` as its upstream tracking branch, so future plain `git push` / `git pull` commands on this branch know which remote branch to sync with automatically"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Setting the upstream once means subsequent `git push` or `git pull` calls on that branch no longer need to specify the remote and branch name explicitly — Git already knows the pairing. Without `-u`, the first push to a brand-new branch would otherwise require the full `origin my-branch` arguments every time.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -956,12 +956,12 @@
     {
       "question": "What is a \"tracking branch\" (also called an upstream branch) in Git?",
       "options": [
+        "A read-only mirror of the `main` branch used only for backups",
         "A branch that can never be deleted",
         "A local branch that has a configured association with a specific remote branch, enabling Git to report how far ahead/behind it is and to default `push`/`pull` to that remote counterpart",
-        "A branch automatically created for every contributor by GitHub",
-        "A read-only mirror of the `main` branch used only for backups"
+        "A branch automatically created for every contributor by GitHub"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "A tracking relationship (set via `-u`/`--set-upstream` or automatically when checking out a remote branch) lets Git commands like `git status` show \"ahead/behind\" counts and lets bare `git push`/`git pull` work without extra arguments, because the local branch already knows which remote branch it corresponds to.",
       "category": "GitHub Collaboration",
       "level": "Hard",
@@ -973,12 +973,12 @@
     {
       "question": "In a GitHub Actions workflow file, what does the following trigger configuration mean?\n```yaml\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n```",
       "options": [
+        "The workflow deletes the `main` branch on every push",
         "The workflow runs only once, when the repository is first created",
         "The workflow runs automatically whenever a commit is pushed directly to `main`, or whenever a pull request targeting `main` is opened or updated — letting both direct changes and proposed changes be validated automatically",
-        "The workflow only runs when manually triggered from the Actions tab",
-        "The workflow deletes the `main` branch on every push"
+        "The workflow only runs when manually triggered from the Actions tab"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "The `on:` block declares which GitHub events trigger the workflow. Here, both pushes to `main` and pull requests targeting `main` trigger it, which is the standard pattern for running CI (lint/tests) both for direct commits and for incoming PRs before they are merged.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -990,12 +990,12 @@
     {
       "question": "When a branch protection rule requires \"status checks to pass\" before merging, what typically blocks the merge button on a pull request?",
       "options": [
-        "A CI workflow (e.g. linting and tests run via GitHub Actions) reporting a failure or still being in progress for the latest commit on that PR",
-        "The number of comments left on the pull request",
         "The PR author's number of past contributions to the repository",
-        "The time of day the pull request was opened"
+        "The time of day the pull request was opened",
+        "A CI workflow (e.g. linting and tests run via GitHub Actions) reporting a failure or still being in progress for the latest commit on that PR",
+        "The number of comments left on the pull request"
       ],
-      "answerIndex": 0,
+      "answerIndex": 2,
       "explanation": "Required status checks are tied to specific named checks (commonly a CI job's pass/fail result). If that check has failed, or has not finished running, GitHub disables merging until it reports success — independent of comment count, contributor history, or time of day.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -1007,12 +1007,12 @@
     {
       "question": "A pull request shows merge conflicts against the target branch. What must happen before GitHub allows it to be merged?",
       "options": [
-        "GitHub automatically resolves conflicts using AI with no input needed",
         "The conflicts must be resolved — either by merging/rebasing the target branch into the feature branch locally and pushing the resolution, or via GitHub's web conflict editor for simple cases — producing a version with no remaining conflict markers",
         "The PR must be closed and a new repository created",
-        "Conflicts can be ignored entirely and merged by force from the UI"
+        "Conflicts can be ignored entirely and merged by force from the UI",
+        "GitHub automatically resolves conflicts using AI with no input needed"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Just like a local merge conflict, GitHub cannot decide on its own which competing change should win; a human (or an explicitly scripted strategy) must reconcile the diverging lines, after which the resolved state can be pushed back to the PR's branch (or resolved in GitHub's UI for simple, single-file conflicts).",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -1058,12 +1058,12 @@
     {
       "question": "What is the conventional purpose of a `README.md` file at the root of a repository?",
       "options": [
+        "It is automatically executed as a script during every `git push`",
         "It is a required configuration file that Git itself reads to determine the default branch",
         "It provides human-readable documentation — typically project description, setup instructions, and usage — that GitHub renders automatically on the repository's main page",
-        "It stores the list of all collaborators with push access",
-        "It is automatically executed as a script during every `git push`"
+        "It stores the list of all collaborators with push access"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`README.md` is a convention (not a Git requirement) that GitHub specifically recognizes and renders as formatted documentation on the repository's landing page. Git itself does not read or execute it, and collaborator permissions are managed through GitHub's settings, not a file in the repo.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -1075,12 +1075,12 @@
     {
       "question": "What does a `LICENSE` file at the root of a repository specify?",
       "options": [
-        "The programming languages used in the project",
-        "The legal terms under which others are permitted to use, modify, and distribute the code (e.g. MIT, Apache 2.0, GPL)",
         "A list of paid contributors",
-        "The minimum hardware requirements to run the project"
+        "The minimum hardware requirements to run the project",
+        "The programming languages used in the project",
+        "The legal terms under which others are permitted to use, modify, and distribute the code (e.g. MIT, Apache 2.0, GPL)"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "A `LICENSE` file declares the legal permissions and restrictions attached to the codebase. Without one, default copyright law generally means others have no explicit right to reuse the code, regardless of the repository being public. It has nothing to do with languages used, contributor pay, or hardware requirements.",
       "category": "GitHub Collaboration",
       "level": "Easy",
@@ -1092,12 +1092,12 @@
     {
       "question": "After running `git init` locally, which command connects this local repository to an empty GitHub repository so it can be pushed for the first time?",
       "options": [
+        "git config remote <repository-url>",
         "git remote add origin <repository-url>",
         "git branch origin <repository-url>",
-        "git clone --link <repository-url>",
-        "git config remote <repository-url>"
+        "git clone --link <repository-url>"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "`git remote add origin <url>` registers a remote alias (`origin`) pointing at the given URL, which subsequent `git push`/`git pull` commands can reference. `git clone` is used to start from an existing remote, not to attach one after the fact, and the other two commands are not valid Git syntax for this purpose.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -1109,12 +1109,12 @@
     {
       "question": "Why does cloning a private GitHub repository over HTTPS prompt for authentication (and reject a plain account password today), while cloning a public repository over HTTPS does not?",
       "options": [
+        "Private repositories can only ever be cloned by their original creator, never by collaborators",
         "Public repositories require no authentication because their contents are openly readable by anyone; private repositories require proof of authorized access, which GitHub now enforces via a personal access token or SSH key rather than an account password",
         "HTTPS cloning has been fully discontinued by GitHub for all repository types",
-        "Authentication is only required for repositories larger than 1 GB",
-        "Private repositories can only ever be cloned by their original creator, never by collaborators"
+        "Authentication is only required for repositories larger than 1 GB"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "Read access to a public repository requires no identity check since anyone can already view its contents. Private repositories must verify the requester has been granted access, and GitHub requires a personal access token (or SSH key, for SSH URLs) rather than the account password for this verification today.",
       "category": "GitHub Collaboration",
       "level": "Medium",
@@ -1126,12 +1126,12 @@
     {
       "question": "In a GitHub Actions workflow YAML file, what is the relationship between `jobs` and `steps`?",
       "options": [
+        "A `step` can contain multiple `jobs`, but not the other way around",
         "They are interchangeable keywords with identical meaning",
         "A workflow contains one or more `jobs`, each of which runs on its own virtual machine/runner and is composed of an ordered sequence of `steps` (individual commands or reusable actions) executed within that job",
-        "`steps` define which branches trigger the workflow, and `jobs` define the commit message format",
-        "A `step` can contain multiple `jobs`, but not the other way around"
+        "`steps` define which branches trigger the workflow, and `jobs` define the commit message format"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "The YAML hierarchy is `on` (triggers) -> `jobs` (each its own isolated runner/environment) -> `steps` (sequential actions/commands inside a job). Steps cannot contain jobs; the nesting only goes the other direction, and trigger configuration lives under `on`, not `steps`.",
       "category": "GitHub Collaboration",
       "level": "Hard",
@@ -1143,12 +1143,12 @@
     {
       "question": "Why can renaming a GitHub repository after its SSH/HTTPS URL has already been registered elsewhere (for example, submitted to an automated grading system) cause problems?",
       "options": [
+        "Renaming only affects the local clone, never the remote GitHub copy",
         "Renaming a repository is purely cosmetic and never changes its URL or remote behavior",
         "GitHub changes the repository's URL path to match the new name; while GitHub keeps a redirect from the old URL for a period, any external system or script that has the old URL hardcoded (or relies on exact matching) may fail to locate the repository or treat it as a different one",
-        "Renaming a repository immediately and permanently deletes all of its commit history",
-        "Renaming only affects the local clone, never the remote GitHub copy"
+        "Renaming a repository immediately and permanently deletes all of its commit history"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "A repository's slug is part of its clone URL, so renaming changes that URL going forward. GitHub provides a temporary redirect for the old name, but systems that depend on an exact, previously-submitted URL (such as an automated grader matching strings) can break or silently fail to find the expected repository, which is why graded coursework typically asks students not to rename a registered repository.",
       "category": "GitHub Collaboration",
       "level": "Hard",
@@ -1160,12 +1160,12 @@
     {
       "question": "What problem does Git LFS (Large File Storage) address, and what role does a `.gitattributes` file play in it?",
       "options": [
-        "Git LFS compresses the entire `.git` folder; `.gitattributes` is unrelated to LFS",
         "Git LFS stores large binary files (e.g. images, datasets, model weights) outside the normal Git object history, replacing them in the repository with small text pointers; `.gitattributes` is where patterns (e.g. `*.png filter=lfs`) are declared to tell Git which files should be handled by LFS",
         "Git LFS only works for `.txt` files, and `.gitattributes` lists which branches are protected",
-        "Git LFS is a GitHub-only feature with no relation to `.gitattributes`"
+        "Git LFS is a GitHub-only feature with no relation to `.gitattributes`",
+        "Git LFS compresses the entire `.git` folder; `.gitattributes` is unrelated to LFS"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Without LFS, large binary files bloat a repository's history because Git stores a full copy of each changed version. LFS instead tracks a lightweight pointer in the repository and keeps the actual file content in separate large-file storage; `.gitattributes` is exactly where the patterns determining which paths are LFS-managed get configured (e.g. via `git lfs track`).",
       "category": "GitHub Collaboration",
       "level": "Hard",
@@ -1177,12 +1177,12 @@
     {
       "question": "For a small private team project where every member needs direct push access, which collaboration model is generally more appropriate: the \"collaborator\" model or the \"fork and pull request\" model?",
       "options": [
-        "The fork and pull request model, because forking is mandatory for any private repository",
-        "The collaborator model, since adding trusted teammates directly to the repository gives them push access to shared branches without needing separate personal copies, whereas forking is the standard pattern for external/open-source contributors without write access",
         "Neither model works for repositories with more than one contributor",
-        "Both models are functionally identical in every respect, including for public open-source projects"
+        "Both models are functionally identical in every respect, including for public open-source projects",
+        "The fork and pull request model, because forking is mandatory for any private repository",
+        "The collaborator model, since adding trusted teammates directly to the repository gives them push access to shared branches without needing separate personal copies, whereas forking is the standard pattern for external/open-source contributors without write access"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Forking exists primarily to let contributors without write access propose changes safely. For a small trusted team (such as classmates on a shared assignment), adding everyone as collaborators with direct push rights to feature branches is simpler and avoids the overhead of managing multiple forks and syncing them, which is why most coursework and small-team workflows use the collaborator model instead.",
       "category": "GitHub Collaboration",
       "level": "Hard",
@@ -1194,12 +1194,12 @@
     {
       "question": "What are the four core object types stored in Git's object database?",
       "options": [
+        "Add, Commit, Push, Pull",
         "Blob, Tree, Commit, Tag",
         "File, Folder, Snapshot, Branch",
-        "Index, Stage, Working, Remote",
-        "Add, Commit, Push, Pull"
+        "Index, Stage, Working, Remote"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "Git's object model has exactly four object types: a blob stores raw file content, a tree stores a directory listing (names, modes, and pointers to blobs/sub-trees), a commit stores a snapshot reference (a tree) plus metadata and parent links, and a tag (for annotated tags) stores a pointer plus metadata. The other lists describe Git workflow stages or commands, not stored object types.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1211,12 +1211,12 @@
     {
       "question": "In Git's object model, what does a \"tree\" object actually represent?",
       "options": [
-        "The full history of every commit ever made",
         "A snapshot of a directory: a list of entries, each with a mode, a name, and a pointer to either a blob (file content) or another tree (subdirectory)",
         "A graph of all branches and how they diverge",
-        "The list of all remotes configured for the repository"
+        "The list of all remotes configured for the repository",
+        "The full history of every commit ever made"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "A tree is essentially a directory listing at a point in time. Each commit points to exactly one root tree, which can point to blobs (files) and other trees (nested folders), recursively reconstructing the entire project structure for that snapshot. It has nothing to do with branch topology or remote configuration.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1228,12 +1228,12 @@
     {
       "question": "Why is Git described as using \"content-addressable storage\"?",
       "options": [
-        "Because every file must declare its own storage address in a config file",
-        "Because each object is identified and retrieved by a hash computed from its own content, so identical content always produces the same identifier and is stored only once",
         "Because Git assigns sequential numeric IDs to objects in the order they were created",
-        "Because content is addressed by file path rather than by hash"
+        "Because content is addressed by file path rather than by hash",
+        "Because every file must declare its own storage address in a config file",
+        "Because each object is identified and retrieved by a hash computed from its own content, so identical content always produces the same identifier and is stored only once"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Git computes a SHA-1 (or, in newer configurations, SHA-256) hash of an object's content to use as its identifier. This means the address *is* derived from the content itself: identical content anywhere in the repository's history hashes to the same value and is physically stored only once, which is also why even a one-character change produces a completely different hash and a new object.",
       "category": "Git Internals & Advanced",
       "level": "Medium",
@@ -1245,12 +1245,12 @@
     {
       "question": "What does `git reflog` show, and how is it typically used in recovery scenarios?",
       "options": [
-        "A log of every file ever deleted from the working directory",
-        "A chronological local record of where branch tips and HEAD have pointed over time, which can be used to find and recover commits that became unreachable after operations like a reset, rebase, or branch deletion",
         "A list of remote collaborators' recent pushes",
-        "The same information as `git log`, just renamed"
+        "The same information as `git log`, just renamed",
+        "A log of every file ever deleted from the working directory",
+        "A chronological local record of where branch tips and HEAD have pointed over time, which can be used to find and recover commits that became unreachable after operations like a reset, rebase, or branch deletion"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Unlike `git log`, which walks commit ancestry, `git reflog` tracks the local history of ref movements (checkouts, resets, rebases, commits) regardless of whether those commits remain reachable through normal ancestry. This makes it a key recovery tool: a commit \"lost\" after `git reset --hard` or an unwanted rebase can often be found in the reflog and restored before garbage collection removes it.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1262,12 +1262,12 @@
     {
       "question": "What does `git gc` (garbage collection) do, and why does Git need it?",
       "options": [
+        "It uploads all local objects to the configured remote automatically",
         "It permanently deletes all branches that have not been used in 30 days",
         "It compacts loose objects into efficient packfiles and prunes objects that are unreachable from any ref and old enough to no longer be protected by the reflog, keeping the repository's storage efficient",
-        "It deletes the entire `.git` folder and reinitializes it",
-        "It uploads all local objects to the configured remote automatically"
+        "It deletes the entire `.git` folder and reinitializes it"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Over time, a repository accumulates many small loose objects and some objects become unreachable (e.g. after a rebase rewrites history). `git gc` repackages reachable objects into compressed packfiles for efficiency and eventually prunes truly unreachable, expired objects — it does not touch branches that are still in use, nor does it remove the `.git` folder.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1296,12 +1296,12 @@
     {
       "question": "What does the command `git cat-file -p <hash>` do?",
       "options": [
+        "It converts a commit into a tag",
         "It permanently deletes the object with that hash",
         "It pretty-prints the content of the Git object identified by that hash (blob content, tree listing, or commit metadata, depending on the object's type), which is useful for inspecting Git's internals directly",
-        "It concatenates two files together and stages the result",
-        "It converts a commit into a tag"
+        "It concatenates two files together and stages the result"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`git cat-file` is a low-level (\"plumbing\") command for inspecting the raw contents of any object in Git's database by hash. The `-p` flag pretty-prints it according to its type, which is a common way to explore exactly what a blob, tree, or commit object actually stores under the hood.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1313,12 +1313,12 @@
     {
       "question": "What does it mean that `HEAD` is normally a \"symbolic reference\"?",
       "options": [
-        "`HEAD` is a decorative label with no functional purpose",
         "`HEAD` usually does not store a commit hash directly; instead it stores a pointer to a branch name (e.g. `refs/heads/main`), which in turn points to a commit — so moving to a new commit on that branch automatically updates what `HEAD` resolves to",
         "`HEAD` is only used for tags, never branches",
-        "`HEAD` is stored on the remote server, not locally"
+        "`HEAD` is stored on the remote server, not locally",
+        "`HEAD` is a decorative label with no functional purpose"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "In normal (non-detached) operation, `.git/HEAD` contains a reference like `ref: refs/heads/main` rather than a raw commit hash. This indirection is exactly what makes committing on a branch \"just work\" — the branch ref moves, and `HEAD` (pointing at the branch name) automatically follows. In detached HEAD state, this indirection is removed and `HEAD` holds a commit hash directly.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1347,12 +1347,12 @@
     {
       "question": "Two completely different files happen to need the exact same blob hash for Git's object model to break down (a hash collision). Given SHA-1's properties, how realistic is this in ordinary day-to-day Git usage?",
       "options": [
-        "It happens routinely, several times a day, in any active repository",
         "It is considered astronomically unlikely for ordinary use — SHA-1 was designed so that finding two different contents producing the same hash requires deliberately engineered, computationally expensive attacks, not something that arises by chance in normal development work",
         "It happens every time two people commit at the exact same second",
-        "It is guaranteed to happen once a repository exceeds 10,000 commits"
+        "It is guaranteed to happen once a repository exceeds 10,000 commits",
+        "It happens routinely, several times a day, in any active repository"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "While cryptographic weaknesses in SHA-1 have been demonstrated under deliberately crafted, resource-intensive conditions, accidental collisions from ordinary, unrelated file content are not something that occurs in normal development at any realistic repository size or commit frequency. This is a separate concern from Git's day-to-day reliability, which is why long-term efforts to migrate to SHA-256 exist as a precaution rather than a response to everyday accidental collisions.",
       "category": "Git Internals & Advanced",
       "level": "Hard",
@@ -1364,12 +1364,12 @@
     {
       "question": "What is the primary purpose of creating an isolated Python virtual environment (via `venv` or `conda`) for a project?",
       "options": [
+        "To encrypt the project's source files",
         "To make the code run faster than it would in the system Python installation",
         "To give the project its own set of installed packages (and often its own Python version), separate from the system-wide Python and from other projects, preventing version conflicts between projects with different dependency requirements",
-        "To automatically back up the project's code to the cloud",
-        "To encrypt the project's source files"
+        "To automatically back up the project's code to the cloud"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Different projects frequently need different, sometimes incompatible, versions of the same library. A virtual environment isolates installed packages per project so that installing or upgrading something for one project cannot silently break another project (or the operating system's own Python tooling, which often depends on its system Python). It has no effect on raw execution speed or file encryption.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1381,12 +1381,12 @@
     {
       "question": "What is the typical sequence to create and start using a new conda environment named `dsp` with Python 3.10?",
       "options": [
+        "git clone dsp, then conda run dsp",
         "pip install dsp==3.10, then pip activate dsp",
         "conda create -n dsp python=3.10, then conda activate dsp",
-        "python -m venv dsp --python=3.10, then source dsp",
-        "git clone dsp, then conda run dsp"
+        "python -m venv dsp --python=3.10, then source dsp"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`conda create -n <name> python=<version>` builds a new named environment with the requested Python version, and `conda activate <name>` switches the current shell session into it so subsequent `python`/`pip`/`conda install` commands target that environment. `pip` has no `activate` subcommand, and `venv`'s `--python` flag syntax and invocation differ from what is shown in the other option.",
       "category": "Python Environment Management",
       "level": "Easy",
@@ -1398,12 +1398,12 @@
     {
       "question": "After running `conda deactivate`, what state is the shell typically left in?",
       "options": [
-        "No Python is available at all until a new environment is created",
-        "The shell drops back to the previously active environment on the activation stack (often the `base` conda environment, or the plain system shell if nothing was active before)",
         "The most recently used environment is permanently deleted",
-        "All installed packages in every environment are uninstalled"
+        "All installed packages in every environment are uninstalled",
+        "No Python is available at all until a new environment is created",
+        "The shell drops back to the previously active environment on the activation stack (often the `base` conda environment, or the plain system shell if nothing was active before)"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Conda environment activation works like a stack: `deactivate` pops the current environment off and returns to whatever was active before it (commonly `base`, since conda environments are typically activated from there). It does not delete anything or remove Python availability — it simply changes which environment's binaries are on `PATH`.",
       "category": "Python Environment Management",
       "level": "Easy",
@@ -1414,12 +1414,12 @@
     {
       "question": "Why would a project disable conda's automatic activation of the `base` environment on shell startup (e.g. via `conda config --set auto_activate_base false`)?",
       "options": [
+        "Because disabling it permanently uninstalls conda",
         "Because `base` cannot be used for any purpose once disabled",
         "To avoid unintentionally running commands or installing packages into the shared `base` environment by default, which is generally meant to stay minimal so it does not become a conflicting dependency pile-up affecting every project",
-        "Because conda requires this setting to function on Windows",
-        "Because disabling it permanently uninstalls conda"
+        "Because conda requires this setting to function on Windows"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "If `base` auto-activates in every new shell, it is easy to forget to switch into a project-specific environment and accidentally `pip install` something into `base`, where it can affect every other project and conda's own internal tooling. Turning off auto-activation forces a deliberate `conda activate <env>` choice. `base` itself remains fully usable; this setting only changes what happens automatically at shell startup.",
       "category": "Python Environment Management",
       "level": "Medium",
@@ -1431,12 +1431,12 @@
     {
       "question": "What does `conda env list` (or equivalently `conda info --envs`) display?",
       "options": [
+        "The contents of the active environment's `requirements.txt`",
         "Every package installed across all environments, merged into a single list",
         "The names and filesystem paths of all conda environments that exist on the machine, with the currently active one marked",
-        "A log of every `conda install` command ever run",
-        "The contents of the active environment's `requirements.txt`"
+        "A log of every `conda install` command ever run"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`conda env list` is an inventory command: it shows each environment's name and where it lives on disk, with an asterisk (or similar marker) next to whichever one is currently active. It does not list individual packages (that is `conda list`) or command history.",
       "category": "Python Environment Management",
       "level": "Easy",
@@ -1464,12 +1464,12 @@
     {
       "question": "Which command reveals exactly which Python executable will run when typing `python` in the current shell, which is useful for diagnosing \"wrong environment\" issues?",
       "options": [
-        "python --diagnose",
         "which python (on macOS/Linux) or where python (on Windows)",
         "pip show python",
-        "conda check python"
+        "conda check python",
+        "python --diagnose"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "`which`/`where` query the shell's `PATH` resolution to show the full path of the executable that would actually run. Comparing this path against the expected environment's path (e.g. inside a conda env's folder versus the system installation) is a standard first diagnostic step when package or version mismatches are suspected. The other listed commands do not exist in standard tooling.",
       "category": "Python Environment Management",
       "level": "Medium",
@@ -1549,12 +1549,12 @@
     {
       "question": "What is `uv`, in the context of modern Python tooling?",
       "options": [
+        "A GitHub Actions-only command with no local equivalent",
         "A built-in Python keyword for unit testing",
         "A fast, Rust-based Python package and project manager (an alternative/complement to pip and venv) designed to dramatically speed up dependency resolution and installation",
-        "A required system library for compiling C extensions",
-        "A GitHub Actions-only command with no local equivalent"
+        "A required system library for compiling C extensions"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "`uv` is a modern external tool (not part of core Python) that reimplements package installation and virtual environment management with a focus on speed, often used as a much faster drop-in alternative to `pip`/`venv` workflows. It is unrelated to language keywords, C-extension compilation requirements, or being CI-exclusive.",
       "category": "Python Environment Management",
       "level": "Medium",
@@ -1566,12 +1566,12 @@
     {
       "question": "Inside an already-activated conda environment, why do some guides recommend installing packages with `conda install` first and reserving `pip install` for packages unavailable on conda channels, rather than mixing freely at every step?",
       "options": [
-        "Because `pip` cannot be used inside a conda environment under any circumstance",
-        "Because conda tracks and resolves dependencies (including non-Python binary dependencies) across the whole environment, while pip-installed packages are invisible to conda's dependency solver; installing heavily with pip after conda has already solved the environment can create inconsistencies conda is not aware of",
         "Because `pip install` inside a conda environment always installs packages globally instead of locally",
-        "Because conda environments do not support pip-installed packages being imported"
+        "Because conda environments do not support pip-installed packages being imported",
+        "Because `pip` cannot be used inside a conda environment under any circumstance",
+        "Because conda tracks and resolves dependencies (including non-Python binary dependencies) across the whole environment, while pip-installed packages are invisible to conda's dependency solver; installing heavily with pip after conda has already solved the environment can create inconsistencies conda is not aware of"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Conda's solver reasons about the full dependency graph, including compiled binary dependencies that pip does not manage. Packages installed via pip bypass that solver entirely, so heavy interleaving of the two — especially before conda has finished resolving its own packages — can produce subtle, hard-to-debug version conflicts. Pip absolutely works inside an active conda environment and pip-installed packages remain importable; the caution is about ordering and solver awareness, not a hard restriction.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1600,12 +1600,12 @@
     {
       "question": "What is the rough purpose of a minimal `pyproject.toml` file in a Python project, in contrast to `requirements.txt`?",
       "options": [
-        "It is strictly an alternative name for `requirements.txt` with identical syntax",
-        "It is a standardized, structured configuration file (TOML format) that can declare project metadata, build-system requirements, and dependencies in one place, intended to unify what used to be scattered across `setup.py`, `setup.cfg`, and ad-hoc requirement files",
         "It only works with Java projects, despite the name suggesting Python",
-        "It replaces `.gitignore` entirely"
+        "It replaces `.gitignore` entirely",
+        "It is strictly an alternative name for `requirements.txt` with identical syntax",
+        "It is a standardized, structured configuration file (TOML format) that can declare project metadata, build-system requirements, and dependencies in one place, intended to unify what used to be scattered across `setup.py`, `setup.cfg`, and ad-hoc requirement files"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`pyproject.toml` is the modern, PEP-standardized configuration file for Python packaging: it can specify the build backend, project metadata (name, version, authors), and dependencies in a structured TOML format. `requirements.txt` is a simpler, pip-specific flat list of dependency pins and serves a narrower purpose; the two are not interchangeable syntax for the same thing, and neither relates to `.gitignore` or non-Python ecosystems.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1617,12 +1617,12 @@
     {
       "question": "What does exporting a conda environment with `conda env export > environment.yml` capture, compared to a plain `requirements.txt`?",
       "options": [
-        "Only the Python version, nothing else",
-        "The full environment specification, typically including the environment name, conda channels, and all conda-installed (and often pip-installed) package versions — letting `conda env create -f environment.yml` recreate an equivalent environment, including non-Python dependencies that `requirements.txt` cannot express",
         "Nothing related to packages; only file paths inside the project",
-        "It is identical in content and format to `requirements.txt`, just renamed"
+        "It is identical in content and format to `requirements.txt`, just renamed",
+        "Only the Python version, nothing else",
+        "The full environment specification, typically including the environment name, conda channels, and all conda-installed (and often pip-installed) package versions — letting `conda env create -f environment.yml` recreate an equivalent environment, including non-Python dependencies that `requirements.txt` cannot express"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`environment.yml` is conda's environment specification format, capable of describing channels and conda packages (including compiled, non-Python dependencies like specific BLAS libraries) that a pip-only `requirements.txt` has no way to express. This makes it the more complete reproducibility artifact for conda-managed projects, while `requirements.txt` remains scoped to pip-installable Python packages.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1634,12 +1634,12 @@
     {
       "question": "In Jupyter, why might code run in a notebook fail to import a package that was just installed via `pip install <package>` from a terminal?",
       "options": [
-        "Jupyter notebooks can never use pip-installed packages, only conda-installed ones",
-        "The notebook's running kernel may be a different Python environment than the one targeted by the terminal's `pip install`, since the active terminal environment and the kernel selected in Jupyter are independent settings unless deliberately matched",
         "Jupyter caches all import results permanently across restarts with no way to refresh them",
-        "Installed packages take 24 hours to become available in Jupyter by design"
+        "Installed packages take 24 hours to become available in Jupyter by design",
+        "Jupyter notebooks can never use pip-installed packages, only conda-installed ones",
+        "The notebook's running kernel may be a different Python environment than the one targeted by the terminal's `pip install`, since the active terminal environment and the kernel selected in Jupyter are independent settings unless deliberately matched"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "A Jupyter kernel is tied to whichever environment it was registered from (e.g. via `python -m ipykernel install --name <env>`), and selecting a kernel in the notebook UI is a separate choice from whatever environment happens to be active in a terminal. Installing a package into one environment's `pip` has no effect on a kernel backed by a different environment, which is a frequent source of \"but I just installed it\" confusion.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1651,12 +1651,12 @@
     {
       "question": "What does Python's `sys.path` represent, and how does it relate to which package version gets imported?",
       "options": [
-        "It is an unrelated setting only used for file dialogs",
-        "It is the ordered list of directories Python searches when resolving an `import` statement; the active environment's `site-packages` directory is added to this list, which is why activating a different environment changes which installed version of a package is found first",
         "It controls only the working directory shown in error messages",
-        "It is fixed at Python installation time and cannot change between environments"
+        "It is fixed at Python installation time and cannot change between environments",
+        "It is an unrelated setting only used for file dialogs",
+        "It is the ordered list of directories Python searches when resolving an `import` statement; the active environment's `site-packages` directory is added to this list, which is why activating a different environment changes which installed version of a package is found first"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "`sys.path` is searched in order for each `import`, and an activated virtual environment prepends or otherwise prioritizes its own `site-packages` directory in that list. If a package exists in multiple environments' `site-packages`, whichever one appears first on `sys.path` (determined by which environment is active) is the version actually imported.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1668,12 +1668,12 @@
     {
       "question": "On a typical macOS or Linux system, why might `python` resolve to Python 2 (or be entirely absent) while `python3` reliably resolves to the intended Python 3 interpreter?",
       "options": [
-        "Because `python3` and `python` are always guaranteed to be identical aliases on every system",
-        "Because many systems historically shipped (or still ship) `python` as a legacy alias tied to Python 2 or leave it unaliased entirely, while reserving the unambiguous `python3` name specifically for the Python 3 interpreter — which is why explicitly using `python3` (and `pip3`) is recommended in cross-platform instructions",
         "Because `python3` is a Windows-only command name",
-        "Because `python` is reserved exclusively for conda environments"
+        "Because `python` is reserved exclusively for conda environments",
+        "Because `python3` and `python` are always guaranteed to be identical aliases on every system",
+        "Because many systems historically shipped (or still ship) `python` as a legacy alias tied to Python 2 or leave it unaliased entirely, while reserving the unambiguous `python3` name specifically for the Python 3 interpreter — which is why explicitly using `python3` (and `pip3`) is recommended in cross-platform instructions"
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Historically, many Unix-like systems kept `python` pointing at an installed Python 2 (for backward compatibility with system scripts) or omitted the bare `python` alias altogether after Python 2's end of life, while `python3` unambiguously refers to a Python 3 interpreter. This inconsistency is precisely why setup instructions for cross-platform projects often specify `python3`/`pip3` explicitly rather than assuming `python` resolves correctly everywhere.",
       "category": "Python Environment Management",
       "level": "Hard",
@@ -1685,12 +1685,12 @@
     {
       "question": "Two teammates run the exact same script in what they believe are \"the same\" environment, but get different results due to a subtly different installed package version. What is the most robust way to prevent this class of problem going forward?",
       "options": [
-        "Trust verbal confirmation that both have \"installed everything\"",
         "Pin exact package versions in a shared dependency file (`requirements.txt` with `==` pins, or a conda `environment.yml`) committed to the repository, and have everyone rebuild their environment from that exact file rather than installing packages ad hoc",
         "Avoid using any virtual environment at all, so there is only one shared system Python",
-        "Have only one teammate ever run the code, to avoid the discrepancy entirely"
+        "Have only one teammate ever run the code, to avoid the discrepancy entirely",
+        "Trust verbal confirmation that both have \"installed everything\""
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Ad hoc, unpinned installs (`pip install pandas` with no version) can silently resolve to different versions over time or across machines. Committing a pinned dependency manifest and rebuilding from it consistently is the standard way to guarantee reproducibility; removing virtual environments entirely would instead increase the risk of conflicts across unrelated projects on the same machine, and restricting who runs the code does not address the underlying reproducibility gap.",
       "category": "Python Environment Management",
       "level": "Medium",
